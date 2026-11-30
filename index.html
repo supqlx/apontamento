@@ -221,6 +221,28 @@
         btn.innerText = "Entrar no Sistema";
       });
     }
+    function mostrarToast(mensagem, tipo = "sucesso") {
+  const toast = document.getElementById("toastNotificacao");
+  const icone = document.getElementById("toastIcone");
+  const texto = document.getElementById("toastTexto");
+
+  texto.innerText = mensagem;
+  
+  if (tipo === "erro") {
+    toast.classList.add("erro");
+    icone.innerText = "⚠️";
+  } else {
+    toast.classList.remove("erro");
+    icone.innerText = "✅";
+  }
+
+  toast.classList.add("mostrar");
+
+  // Desaparece sozinho após 3 segundos
+  setTimeout(() => {
+    toast.classList.remove("mostrar");
+  }, 3000);
+}
 
     function sairSistema() {
       localStorage.removeItem("usuarioLogado");
