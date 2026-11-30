@@ -575,6 +575,12 @@
       return res;
     }
 
+     function sairSistema() {
+      localStorage.removeItem("usuarioLogado");
+      localStorage.removeItem("perfilUsuario");
+      location.reload();
+    }
+
     function atualizarRelatorio() {
       const funcFiltro = document.getElementById('filtroFuncionario').value.trim().toUpperCase();
       const turnoFiltro = document.getElementById('filtroTurno').value;
