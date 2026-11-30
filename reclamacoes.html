@@ -320,6 +320,14 @@
       carregarDadosIniciais();
     };
 
+    function sairSistema() {
+  localStorage.removeItem("usuarioLogado");
+  localStorage.removeItem("perfilUsuario");
+  sessionStorage.removeItem("usuarioLogado");
+  sessionStorage.removeItem("perfilUsuario");
+  window.location.href = "index.html";
+}
+
     function carregarDadosIniciais() {
       Promise.all([
         fetch(`${API_URL}?action=getReclamacoes`).then(res => res.json()).catch(() => []),
