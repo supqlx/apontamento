@@ -575,17 +575,6 @@
       return res;
     }
 
-     function sairSistema() {
-      localStorage.removeItem("usuarioLogado");
-      localStorage.removeItem("perfilUsuario");
-      location.reload();
-    }
-
-    window.onload = function() {
-      document.getElementById('dataApontamento').valueAsDate = new Date();
-      carregarDados();
-    };
-
     function atualizarRelatorio() {
       const funcFiltro = document.getElementById('filtroFuncionario').value.trim().toUpperCase();
       const turnoFiltro = document.getElementById('filtroTurno').value;
