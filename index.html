@@ -23,6 +23,41 @@
       margin: 0; padding: 0; width: 100vw; min-height: 100vh;
       background-color: #0b132b; color: #ffffff; font-family: 'Segoe UI', sans-serif; overflow-x: hidden;
     }
+    /* Notificação flutuante (Toast) compatível com PWA Mobile */
+.toast-aviso {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  left: 25px;
+  max-width: 400px;
+  margin: 0 auto;
+  background-color: #1c2541;
+  color: #ffffff;
+  border-left: 5px solid #2ec4b6;
+  border-top: 1px solid #2d3e6b;
+  border-right: 1px solid #2d3e6b;
+  border-bottom: 1px solid #2d3e6b;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  z-index: 10000;
+  font-weight: bold;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+.toast-aviso.mostrar {
+  opacity: 1;
+  transform: translateY(0);
+}
+.toast-aviso.erro {
+  border-left-color: #f72585;
+}
     .container-fluid { padding: 15px; max-width: 100% !important; }
     .card-custom { background-color: #1c2541; border: none; border-radius: 12px; padding: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
     .table-dark-custom { background-color: #233055; color: #fff; margin-bottom: 0; }
@@ -427,5 +462,9 @@
       });
     }
   </script>
+  <div id="toastNotificacao" class="toast-aviso">
+  <span id="toastIcone">✅</span>
+  <span id="toastTexto">Operação realizada!</span>
+</div>
 </body>
 </html>
