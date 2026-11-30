@@ -17,6 +17,41 @@
       font-family: 'Segoe UI', sans-serif;
       overflow-x: hidden;
     }
+    /* Notificação flutuante (Toast) compatível com PWA Mobile */
+.toast-aviso {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  left: 25px;
+  max-width: 400px;
+  margin: 0 auto;
+  background-color: #1c2541;
+  color: #ffffff;
+  border-left: 5px solid #2ec4b6;
+  border-top: 1px solid #2d3e6b;
+  border-right: 1px solid #2d3e6b;
+  border-bottom: 1px solid #2d3e6b;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  z-index: 10000;
+  font-weight: bold;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+.toast-aviso.mostrar {
+  opacity: 1;
+  transform: translateY(0);
+}
+.toast-aviso.erro {
+  border-left-color: #f72585;
+}
     .container-fluid {
       padding: 20px;
       max-width: 100% !important;
@@ -298,6 +333,28 @@
     window.onload = function() {
       carregarDadosRelatorio();
     };
+    function mostrarToast(mensagem, tipo = "sucesso") {
+  const toast = document.getElementById("toastNotificacao");
+  const icone = document.getElementById("toastIcone");
+  const texto = document.getElementById("toastTexto");
+
+  texto.innerText = mensagem;
+  
+  if (tipo === "erro") {
+    toast.classList.add("erro");
+    icone.innerText = "⚠️";
+  } else {
+    toast.classList.remove("erro");
+    icone.innerText = "✅";
+  }
+
+  toast.classList.add("mostrar");
+
+  // Desaparece sozinho após 3 segundos
+  setTimeout(() => {
+    toast.classList.remove("mostrar");
+  }, 3000);
+}
 
     function carregarDadosRelatorio() {
       Promise.all([
@@ -837,5 +894,9 @@
       });
     }
   </script>
+  <div id="toastNotificacao" class="toast-aviso">
+  <span id="toastIcone">✅</span>
+  <span id="toastTexto">Operação realizada!</span>
+</div>
 </body>
 </html>
