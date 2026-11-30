@@ -594,6 +594,12 @@
       window.print();
     }
 
+     function sairSistema() {
+      localStorage.removeItem("usuarioLogado");
+      localStorage.removeItem("perfilUsuario");
+      location.reload();
+    }
+
     function renderizarTabela(dados) {
       let tbody = document.getElementById('tabelaReclamacoes');
       tbody.innerHTML = '';
