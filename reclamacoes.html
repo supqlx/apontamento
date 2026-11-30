@@ -600,6 +600,11 @@
       location.reload();
     }
 
+    window.onload = function() {
+      document.getElementById('dataApontamento').valueAsDate = new Date();
+      carregarDados();
+    };
+
     function renderizarTabela(dados) {
       let tbody = document.getElementById('tabelaReclamacoes');
       tbody.innerHTML = '';
