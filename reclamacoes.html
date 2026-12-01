@@ -305,6 +305,10 @@
         </div>
       </form>
     </div>
+    <div id="toastNotificacao" class="toast-aviso">
+  <span id="toastIcone">✅</span>
+  <span id="toastTexto">Operação realizada!</span>
+</div>
   </div>
 
   <script>
@@ -319,6 +323,29 @@
     window.onload = function() {
       carregarDadosIniciais();
     };
+
+    function mostrarToast(mensagem, tipo = "sucesso") {
+  const toast = document.getElementById("toastNotificacao");
+  const icone = document.getElementById("toastIcone");
+  const texto = document.getElementById("toastTexto");
+
+  texto.innerText = mensagem;
+  
+  if (tipo === "erro") {
+    toast.classList.add("erro");
+    icone.innerText = "⚠️";
+  } else {
+    toast.classList.remove("erro");
+    icone.innerText = "✅";
+  }
+
+  toast.classList.add("mostrar");
+
+  // Desaparece sozinho após 3 segundos
+  setTimeout(() => {
+    toast.classList.remove("mostrar");
+  }, 3000);
+}
 
     function sairSistema() {
   localStorage.removeItem("usuarioLogado");
