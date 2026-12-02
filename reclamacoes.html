@@ -7,6 +7,47 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
+
+    @media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  /* Esconde a interface escura, botões e filtros na impressão */
+  body > *:not(#areaImpressaoA4) {
+    display: none !important;
+  }
+
+  #areaImpressaoA4 {
+    display: block !important;
+    width: 100%;
+    color: #000;
+    background: #fff;
+  }
+
+  /* Grid de 2 colunas/blocos por página A4 */
+  .grid-dois-por-folha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .card-funcionario-a4 {
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 8px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Quebra a cada 2 cartões para manter exatamente 2 por folha */
+  .card-funcionario-a4:nth-child(2n) {
+    break-after: page;
+    page-break-after: always;
+  }
+}
     body { background-color: #0b132b; color: #fff; font-family: 'Segoe UI', sans-serif; padding: 20px; }
     .card-custom { background-color: #1c2541; border: none; border-radius: 12px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); margin-bottom: 20px; }
     
@@ -607,27 +648,59 @@
       document.body.removeChild(link);
     }
 
-    function imprimirRelatorio() {
-      let agora = new Date();
-      document.getElementById('dataEmissaoPrint').innerText = agora.toLocaleDateString('pt-BR') + " às " + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+   function prepararImpressaoDoisPorFolha(registrosFiltrados) {
+  const porFuncionario = {};
 
-      let filtrosAtivos = [];
-      let fFunc = document.getElementById('filtroFunc').value;
-      let fProd = document.getElementById('filtroProduto').value;
-      let fCli = document.getElementById('filtroCliente').value;
-      let fMotivo = document.getElementById('filtroMotivo');
-      let fMes = document.getElementById('filtroMes');
+  registrosFiltrados.forEach(item => {
+    const func = (item.funcionario || "SEM FUNCIONÁRIO").trim().toUpperCase();
+    if (!porFuncionario[func]) porFuncionario[func] = [];
+    porFuncionario[func].push(item);
+  });
 
-      if (fFunc) filtrosAtivos.push(`Func: ${fFunc}`);
-      if (fProd) filtrosAtivos.push(`Prod: ${fProd}`);
-      if (fCli) filtrosAtivos.push(`Cliente: ${fCli}`);
-      if (fMotivo.value !== "todos") filtrosAtivos.push(`Motivo: ${fMotivo.value}`);
-      if (fMes.value !== "todos") filtrosAtivos.push(`Mês: ${fMes.options[fMes.selectedIndex].text}`);
+  const nomes = Object.keys(porFuncionario).sort();
+  let htmlCards = '<div class="grid-dois-por-folha">';
 
-      document.getElementById('resumoFiltroPrint').innerText = filtrosAtivos.length > 0 ? filtrosAtivos.join(" | ") : "Todos os registos";
+  nomes.forEach(nome => {
+    const itens = porFuncionario[nome];
+    htmlCards += `
+      <div class="card-funcionario-a4">
+        <div style="font-weight:bold; font-size:12px; border-bottom:1px solid #999; padding-bottom:4px; margin-bottom:6px;">
+          ${nome} (${itens.length} ocorrência(s))
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:10px;">
+          <thead>
+            <tr>
+              <th style="border:1px solid #ccc; padding:3px; text-align:left;">Data</th>
+              <th style="border:1px solid #ccc; padding:3px; text-align:left;">Produto</th>
+              <th style="border:1px solid #ccc; padding:3px; text-align:left;">Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itens.map(r => `
+              <tr>
+                <td style="border:1px solid #ccc; padding:3px;">${r.data || "-"}</td>
+                <td style="border:1px solid #ccc; padding:3px;">${r.produto || "-"}</td>
+                <td style="border:1px solid #ccc; padding:3px;">${r.motivo || "-"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  });
 
-      window.print();
-    }
+  htmlCards += '</div>';
+
+  let containerPrint = document.getElementById("areaImpressaoA4");
+  if (!containerPrint) {
+    containerPrint = document.createElement("div");
+    containerPrint.id = "areaImpressaoA4";
+    document.body.appendChild(containerPrint);
+  }
+
+  containerPrint.innerHTML = htmlCards;
+  window.print();
+}
 
     function renderizarTabela(dados) {
       let tbody = document.getElementById('tabelaReclamacoes');
