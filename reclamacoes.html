@@ -82,19 +82,19 @@
       border-left-color: #f72585;
     }
 
-    /* ESTILOS DE IMPRESSÃO / PDF A4 (2 NOMES POR FOLHA) */
+    /* ESTILOS DE IMPRESSÃO / PDF A4 (FLUXO CONTÍNUO E COMPACTO) */
     #cabecalhoImpressao, #rodapeImpressao, #areaImpressaoDoisPorFolha { display: none; }
 
     @media print {
-      @page { size: A4 portrait; margin: 10mm; }
-      body { background-color: #fff !important; color: #000 !important; padding: 0 !important; font-size: 9.5pt; }
+      @page { size: A4 portrait; margin: 8mm; }
+      body { background-color: #fff !important; color: #000 !important; padding: 0 !important; font-size: 9pt; }
       .no-print, .tabela-normal-print { display: none !important; }
 
       #cabecalhoImpressao {
         display: block !important;
-        border-bottom: 2px solid #000;
-        padding-bottom: 8px;
-        margin-bottom: 12px;
+        border-bottom: 1.5px solid #000;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
       }
 
       #areaImpressaoDoisPorFolha {
@@ -103,10 +103,10 @@
       }
 
       .bloco-funcionario-a4 {
-        border: 1px solid #333;
-        border-radius: 6px;
-        padding: 10px;
-        margin-bottom: 12px;
+        border: 1px solid #444;
+        border-radius: 5px;
+        padding: 7px 9px;
+        margin-bottom: 8px;
         background-color: #fff !important;
         color: #000 !important;
         break-inside: avoid;
@@ -115,49 +115,42 @@
 
       .bloco-funcionario-a4-titulo {
         font-weight: bold;
-        font-size: 11pt;
-        border-bottom: 1px solid #666;
-        padding-bottom: 4px;
-        margin-bottom: 8px;
+        font-size: 10pt;
+        border-bottom: 1px solid #999;
+        padding-bottom: 3px;
+        margin-bottom: 5px;
         display: flex;
         justify-content: space-between;
         align-items: center;
       }
 
-      /* Garante no máximo 2 funcionários por folha A4 */
-      .bloco-funcionario-a4:nth-child(2n) {
-        break-after: page;
-        page-break-after: always;
-        margin-bottom: 0;
-      }
-
       .tabela-print-func {
         width: 100%;
         border-collapse: collapse;
-        font-size: 8.5pt;
+        font-size: 8.2pt;
       }
       .tabela-print-func th {
-        background-color: #e9ecef !important;
+        background-color: #f1f3f5 !important;
         color: #000 !important;
-        border: 1px solid #999 !important;
-        padding: 4px 6px !important;
+        border: 1px solid #aaa !important;
+        padding: 3px 5px !important;
         text-align: left;
       }
       .tabela-print-func td {
         background-color: #fff !important;
         color: #000 !important;
-        border: 1px solid #999 !important;
-        padding: 4px 6px !important;
+        border: 1px solid #aaa !important;
+        padding: 3px 5px !important;
       }
 
       #rodapeImpressao {
         display: flex !important;
         justify-content: space-between;
-        margin-top: 25px;
-        padding-top: 8px;
+        margin-top: 20px;
+        padding-top: 6px;
         break-inside: avoid;
       }
-      .assinatura-box { border-top: 1px solid #000; width: 31%; text-align: center; padding-top: 4px; font-size: 8.5pt; color: #000; }
+      .assinatura-box { border-top: 1px solid #000; width: 31%; text-align: center; padding-top: 4px; font-size: 8pt; color: #000; }
     }
   </style>
 </head>
@@ -169,7 +162,7 @@
       <div class="d-flex justify-content-between align-items-center">
         <div>
           <h4 class="m-0 fw-bold">RELATÓRIO DE RECLAMAÇÕES DE CLIENTES</h4>
-          <p class="m-0 small">Controlo de Qualidade — Injeção de Termoplásticos (2 Funcionários por Folha A4)</p>
+          <p class="m-0 small">Controlo de Qualidade — Injeção de Termoplásticos (Agrupado por Funcionário)</p>
         </div>
         <div class="text-end small">
           <strong>Data de Emissão:</strong> <span id="dataEmissaoPrint"></span><br>
@@ -178,7 +171,7 @@
       </div>
     </div>
 
-    <!-- ÁREA DE IMPRESSÃO AGRUPADA (2 FUNCIONÁRIOS POR FOLHA A4) -->
+    <!-- ÁREA DE IMPRESSÃO AGRUPADA POR FUNCIONÁRIO -->
     <div id="areaImpressaoDoisPorFolha"></div>
 
     <!-- CABEÇALHO INTERATIVO -->
@@ -732,7 +725,7 @@
       mostrarToast("Arquivo CSV exportado com sucesso!");
     }
 
-    function construirImpressaoDoisPorFolha(dados) {
+    function construirImpressaoAgrupada(dados) {
       const containerPrint = document.getElementById('areaImpressaoDoisPorFolha');
       if (!dados || dados.length === 0) {
         containerPrint.innerHTML = '<p class="text-center">Nenhum registo encontrado para impressão.</p>';
@@ -805,7 +798,7 @@
 
       document.getElementById('resumoFiltroPrint').innerText = filtrosAtivos.length > 0 ? filtrosAtivos.join(" | ") : "Todos os registos";
 
-      construirImpressaoDoisPorFolha(dadosFiltradosAtuais);
+      construirImpressaoAgrupada(dadosFiltradosAtuais);
       window.print();
     }
 
