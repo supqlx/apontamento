@@ -83,7 +83,7 @@
     }
 
     /* ESTILOS DE IMPRESSÃO / PDF A4 (FLUXO CONTÍNUO E COMPACTO) */
-    #cabecalhoImpressao, #rodapeImpressao, #areaImpressaoDoisPorFolha { display: none; }
+    #cabecalhoImpressao, #areaImpressaoDoisPorFolha { display: none; }
 
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
@@ -143,14 +143,21 @@
         padding: 3px 5px !important;
       }
 
-      #rodapeImpressao {
-        display: flex !important;
+      .assinaturas-card-a4 {
+        display: flex;
         justify-content: space-between;
-        margin-top: 20px;
-        padding-top: 6px;
-        break-inside: avoid;
+        gap: 24px;
+        margin-top: 22px;
+        padding-top: 2px;
       }
-      .assinatura-box { border-top: 1px solid #000; width: 31%; text-align: center; padding-top: 4px; font-size: 8pt; color: #000; }
+      .assinatura-card-item {
+        flex: 1;
+        border-top: 1px solid #000;
+        text-align: center;
+        padding-top: 3px;
+        font-size: 7.8pt;
+        color: #000;
+      }
     }
   </style>
 </head>
@@ -330,13 +337,6 @@
         </table>
       </div>
     </div>
-
-    <!-- RODAPÉ DE ASSINATURA -->
-    <div id="rodapeImpressao">
-      <div class="assinatura-box">Responsável pela Qualidade</div>
-      <div class="assinatura-box">Supervisão de Produção</div>
-      <div class="assinatura-box">Gerência Industrial</div>
-    </div>
   </div>
 
   <!-- MODAL DE CADASTRO / EDIÇÃO -->
@@ -479,6 +479,14 @@
         if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
       }
       return dataStr;
+    }
+
+    function escaparHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function abrirModalNova() {
@@ -744,10 +752,11 @@
 
       nomesOrdenados.forEach(nome => {
         const itens = agrupado[nome];
+        const nomeSeguro = escaparHTML(nome);
         html += `
           <div class="bloco-funcionario-a4">
             <div class="bloco-funcionario-a4-titulo">
-              <span>👤 ${nome}</span>
+              <span>👤 ${nomeSeguro}</span>
               <span>${itens.length} ocorrência(s)</span>
             </div>
             <table class="tabela-print-func">
@@ -763,15 +772,19 @@
               <tbody>
                 ${itens.map(r => `
                   <tr>
-                    <td>${formatarDataExibicao(r.data)}</td>
-                    <td>${r.produto || '-'}</td>
-                    <td>${r.cliente || '-'}</td>
-                    <td>${r.motivo || 'Outros'}</td>
-                    <td>${r.obs || 'Sem detalhes'}</td>
+                    <td>${escaparHTML(formatarDataExibicao(r.data))}</td>
+                    <td>${escaparHTML(r.produto || '-')}</td>
+                    <td>${escaparHTML(r.cliente || '-')}</td>
+                    <td>${escaparHTML(r.motivo || 'Outros')}</td>
+                    <td>${escaparHTML(r.obs || 'Sem detalhes')}</td>
                   </tr>
                 `).join('')}
               </tbody>
             </table>
+            <div class="assinaturas-card-a4">
+              <div class="assinatura-card-item">${nomeSeguro}</div>
+              <div class="assinatura-card-item">Supervisor de Produção</div>
+            </div>
           </div>
         `;
       });
