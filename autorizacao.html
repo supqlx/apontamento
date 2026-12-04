@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitação de Autorização - Qualifix</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #0b132b;
+      color: #ffffff;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      padding: 20px;
+    }
+    .painel-controle {
+      background-color: #1c2541;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      max-width: 900px;
+      margin: 0 auto 25px auto;
+    }
+    .form-control, .form-select {
+      background-color: #0b132b;
+      color: #fff;
+      border: 1px solid #2d3e6b;
+      font-size: 0.9rem;
+    }
+    .form-control:focus, .form-select:focus {
+      background-color: #0b132b;
+      color: #fff;
+      border-color: #4cc9f0;
+      box-shadow: none;
+    }
+    label.ctrl-label {
+      color: #4cc9f0;
+      font-weight: bold;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+
+    /* --- FOLHA DO FORMULÁRIO (VISUAL IDÊNTICO AO EXCEL) --- */
+    .folha-formulario {
+      background-color: #ffffff;
+      color: #000000;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+    .tabela-form {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #000;
+      font-family: Calibri, Arial, sans-serif;
+      font-size: 13px;
+    }
+    .tabela-form td, .tabela-form th {
+      border: 1px solid #000;
+      padding: 6px 8px;
+      vertical-align: middle;
+    }
+    .logo-box {
+      width: 24%;
+      text-align: center;
+      padding: 10px !important;
+    }
+    .logo-qualifix {
+      font-family: 'Arial Narrow', Impact, sans-serif;
+      font-size: 30px;
+      font-weight: 900;
+      color: #1b1464;
+      letter-spacing: -1px;
+      line-height: 1;
+      border: 2px solid #7a1c1c;
+      border-radius: 50% / 35%;
+      padding: 8px 6px;
+      display: inline-block;
+    }
+    .logo-sub {
+      font-size: 9px;
+      font-weight: bold;
+      color: #333;
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+    }
+    .titulo-form {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 6px !important;
+      border-bottom: 1px solid #000;
+    }
+    .chk-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #000;
+      cursor: pointer;
+    }
+    .campo-editavel {
+      border: none;
+      border-bottom: 1px dashed #999;
+      background: transparent;
+      color: #000;
+      font-weight: bold;
+      font-size: 13px;
+      width: 100%;
+      outline: none;
+    }
+    .campo-editavel:focus {
+      background-color: #f0f8ff;
+      border-bottom: 1px solid #000;
+    }
+    .textarea-motivo {
+      width: 100%;
+      min-height: 110px;
+      border: none;
+      resize: vertical;
+      outline: none;
+      font-size: 13px;
+      color: #000;
+      background: transparent;
+      margin-top: 4px;
+    }
+    .faixa-cinza {
+      background-color: #bfbfbf !important;
+      text-align: center;
+      font-weight: bold;
+      padding: 3px !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* --- CONFIGURAÇÃO DE IMPRESSÃO A4 --- */
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body {
+        background-color: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .folha-formulario {
+        box-shadow: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .campo-editavel {
+        border-bottom: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAINEL DE SELEÇÃO RÁPIDA (NÃO SAI NA IMPRESSÃO) -->
+  <div class="painel-controle no-print">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h4 class="text-info m-0">📄 Solicitação de Autorização</h4>
+        <small class="text-white">Selecione o colaborador para preencher automaticamente ou edite direto no formulário abaixo.</small>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-info btn-sm fw-bold" onclick="window.print()">🖨️ Imprimir Formulário</button>
+        <a href="relatorio.html" class="btn btn-outline-light btn-sm">⬅ Relatórios</a>
+        <a href="index.html" class="btn btn-outline-light btn-sm">⬅ Apontamentos</a>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-5">
+        <label class="ctrl-label">1. Selecione o Colaborador:</label>
+        <input type="text" id="selectColaborador" class="form-control" list="listaColaboradores" placeholder="Digite ou selecione o nome..." oninput="aoSelecionarColaborador()" onchange="aoSelecionarColaborador()">
+        <datalist id="listaColaboradores"></datalist>
+      </div>
+
+      <div class="col-md-5">
+        <label class="ctrl-label">2. Puxar Ocorrência Lançada (Opcional):</label>
+        <select id="selectOcorrencia" class="form-select" onchange="preencherComOcorrencia()">
+          <option value="">-- Preenchimento Manual / Novo --</option>
+        </select>
+      </div>
+
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="button" class="btn btn-secondary btn-sm w-100 py-2" onclick="limparFormulario()">🔄 Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULÁRIO OFICIAL QUALIFIX -->
+  <div class="folha-formulario">
+    <table class="tabela-form">
+      <!-- CABEÇALHO E TIPOS DE SOLICITAÇÃO -->
+      <tr>
+        <td rowspan="5" class="logo-box">
+          <div class="logo-qualifix">QUALIFIX</div>
+          <div class="logo-sub">ESTAMPARIA DE METAIS</div>
+        </td>
+        <td colspan="2" class="titulo-form">Solicitação de Autorização</td>
+      </tr>
+      <tr>
+        <td style="width: 38%; border-bottom: none;">
+          <label class="chk-item">
+            <input type="checkbox" id="chkAntecipacao"> Antecipação de Horário de Saída
+          </label>
+        </td>
+        <td style="width: 38%; border-bottom: none;">
+          <label class="chk-item">
+            <input type="checkbox" id="chkSaidaDurante"> Saída durante jornada de trabalho
+          </label>
+        </td>
+      </tr>
+      <tr>
+        <td style="border-top: none; border-bottom: none;">
+          <label class="chk-item">
+            <input type="checkbox" id="chkAtraso"> Atraso no Horário de Entrada
+          </label>
+        </td>
+        <td style="border-top: none; border-bottom: none;">
+          <label class="chk-item">
+            <input type="checkbox" id="chkAlteracao"> Alteração na jornada de trabalho
+          </label>
+        </td>
+      </tr>
+      <tr>
+        <td style="border-top: none; border-bottom: none;">
+          <label class="chk-item">
+            <input type="checkbox" id="chkHoraExcedente"> Hora excedente de trabalho
+          </label>
+        </td>
+        <td style="border-top: none; border-bottom: none;">
+          <label class="chk-item">
+            <input type="checkbox" id="chkOutros"> Outros (especificar):
+          </label>
+        </td>
+      </tr>
+      <tr>
+        <td style="border-top: none;">
+          <label class="chk-item">
+            <input type="checkbox" id="chkFolga"> Folga ou Compensação
+          </label>
+        </td>
+        <td style="border-top: none;">
+          <input type="text" id="txtOutros" class="campo-editavel" placeholder="____________________________________">
+        </td>
+      </tr>
+
+      <!-- NOME COLABORADOR E SETOR -->
+      <tr>
+        <td colspan="3" style="padding: 10px 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+            <div style="flex: 1; display: flex; align-items: center; gap: 6px;">
+              <span>Nome Colaborador:</span>
+              <input type="text" id="formNome" class="campo-editavel" style="font-size: 14px;">
+            </div>
+            <div style="width: 210px; display: flex; align-items: center; gap: 6px;">
+              <span>Setor:</span>
+              <input type="text" id="formSetor" class="campo-editavel" value="Plástico">
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- DATA EVENTO / TEMPO DECORRIDO / TOTAL DE HORAS -->
+      <tr>
+        <td style="text-align: center; padding: 8px;">
+          <div style="margin-bottom: 6px;">Data evento:</div>
+          <input type="text" id="formData" class="campo-editavel text-center" placeholder="____/____/________">
+        </td>
+        <td style="text-align: center; padding: 8px;">
+          <div style="margin-bottom: 6px;">Tempo Decorrido</div>
+          <input type="text" id="formTempoDecorrido" class="campo-editavel text-center" placeholder="Ex: 12:00 às 14:00" oninput="calcularHorasAutomatico()">
+        </td>
+        <td style="text-align: center; padding: 8px;">
+          <div style="margin-bottom: 6px;">Total de Horas</div>
+          <input type="text" id="formTotalHoras" class="campo-editavel text-center" placeholder="Ex: 02:00">
+        </td>
+      </tr>
+
+      <!-- MOTIVO -->
+      <tr>
+        <td colspan="3" style="padding: 8px; vertical-align: top;">
+          <div>MOTIVO:</div>
+          <textarea id="formMotivo" class="textarea-motivo" placeholder="Descreva o motivo ou justificativa..."></textarea>
+        </td>
+      </tr>
+
+      <!-- COMPENSAÇÃO -->
+      <tr>
+        <td colspan="3" class="faixa-cinza">COMPENSAÇÃO</td>
+      </tr>
+      <tr>
+        <td colspan="3" style="padding: 10px 15px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label class="chk-item m-0">
+              <input type="checkbox" id="chkCredito"> A Crédito / pagar HE
+            </label>
+            <label class="chk-item m-0">
+              <input type="checkbox" id="chkDebito"> A Débito / descontar BH
+            </label>
+            <label class="chk-item m-0">
+              <input type="checkbox" id="chkAbonado"> Justificado / Abonado
+            </label>
+          </div>
+        </td>
+      </tr>
+
+      <!-- AUTORIZAÇÃO E ASSINATURAS -->
+      <tr>
+        <td style="padding: 28px 8px 8px 8px; text-align: center; vertical-align: bottom;">
+          <div style="border-top: 1px solid #000; padding-top: 4px; font-size: 12px;">
+            Assinatura do Colaborador
+          </div>
+        </td>
+        <td style="padding: 10px 12px;">
+          <div style="display: flex; justify-content: space-around; align-items: center; margin-bottom: 18px;">
+            <label class="chk-item m-0">
+              <input type="checkbox" id="chkAutorizado"> Autorizado
+            </label>
+            <label class="chk-item m-0">
+              <input type="checkbox" id="chkNaoAutorizado"> Não Autorizado
+            </label>
+          </div>
+          <div style="border-top: 1px solid #000; padding-top: 4px; text-align: center; font-size: 12px;">
+            Assinatura Supervisor / Chefia
+          </div>
+        </td>
+        <td style="padding: 28px 8px 8px 8px; text-align: center; vertical-align: bottom;">
+          <div style="border-top: 1px solid #000; padding-top: 4px; font-size: 12px;">
+            Visto RH / Gestão
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyt0-k9jkWcIHe4nQcgjyWe_PADniW1q1SLLB3gdPbHKcXIjllPyZVpRl7C-mQ1cp32_w/exec";
+    let listaFuncionarios = [];
+    let listaApontamentos = [];
+    let ocorrenciasDoColaborador = [];
+
+    window.onload = function() {
+      // Preenche data de hoje como padrão
+      const hoje = new Date();
+      const d = String(hoje.getDate()).padStart(2, '0');
+      const m = String(hoje.getMonth() + 1).padStart(2, '0');
+      const a = hoje.getFullYear();
+      document.getElementById('formData').value = `${d}/${m}/${a}`;
+
+      carregarDados();
+    };
+
+    function carregarDados() {
+      Promise.all([
+        fetch(`${API_URL}?action=getFuncionarios`).then(res => res.json()).catch(() => []),
+        fetch(`${API_URL}?action=getRelatorio`).then(res => res.json()).catch(() => [])
+      ]).then(([funcs, aponts]) => {
+        listaFuncionarios = funcs;
+        listaApontamentos = aponts;
+
+        const datalist = document.getElementById('listaColaboradores');
+        const nomes = [...new Set(funcs.map(f => f.nome))].sort();
+        datalist.innerHTML = '';
+        nomes.forEach(nome => {
+          const opt = document.createElement('option');
+          opt.value = nome;
+          datalist.appendChild(opt);
+        });
+      });
+    }
+
+    function formatarDataExibicao(dataStr) {
+      if (!dataStr) return '';
+      if (dataStr.includes('T')) {
+        const p = dataStr.split('T')[0].split('-');
+        if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
+      }
+      return dataStr;
+    }
+
+    function aoSelecionarColaborador() {
+      const nomeDigitado = document.getElementById('selectColaborador').value.trim().toUpperCase();
+      document.getElementById('formNome').value = nomeDigitado;
+
+      // Filtra ocorrências (Atrasos, Saídas Antecipadas, Faltas) desse colaborador
+      const selectOc = document.getElementById('selectOcorrencia');
+      selectOc.innerHTML = '<option value="">-- Preenchimento Manual / Novo --</option>';
+
+      ocorrenciasDoColaborador = listaApontamentos.filter(item => {
+        const matchNome = item.nome && item.nome.trim().toUpperCase() === nomeDigitado;
+        const oc = (item.ocorrencia || '').toLowerCase();
+        return matchNome && (oc.includes('atraso') || oc.includes('saída') || oc.includes('saida') || oc.includes('falta'));
+      }).reverse(); // Mais recentes primeiro
+
+      ocorrenciasDoColaborador.forEach((item, idx) => {
+        const dataFmt = formatarDataExibicao(item.data);
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.innerText = `${dataFmt} - ${item.ocorrencia} ${item.obs ? '(' + item.obs + ')' : ''}`;
+        selectOc.appendChild(opt);
+      });
+
+      // Se houver pelo menos 1 ocorrência recente, já preenche automaticamente a mais recente
+      if (ocorrenciasDoColaborador.length > 0) {
+        selectOc.value = "0";
+        preencherComOcorrencia();
+      }
+    }
+
+    function preencherComOcorrencia() {
+      const idx = document.getElementById('selectOcorrencia').value;
+      desmarcarCheckboxesTipo();
+
+      if (idx === "") return;
+
+      const reg = ocorrenciasDoColaborador[parseInt(idx)];
+      if (!reg) return;
+
+      document.getElementById('formData').value = formatarDataExibicao(reg.data);
+
+      const oc = (reg.ocorrencia || '').toLowerCase();
+      if (oc.includes('saída') || oc.includes('saida')) {
+        document.getElementById('chkAntecipacao').checked = true;
+      } else if (oc.includes('atraso')) {
+        document.getElementById('chkAtraso').checked = true;
+      } else if (oc.includes('falta')) {
+        document.getElementById('chkFolga').checked = true;
+      }
+
+      const obs = reg.obs || '';
+      const matchHoras = obs.match(/(\d{2}:\d{2})\s*(?:às|as|-)\s*(\d{2}:\d{2})/i);
+
+      if (matchHoras) {
+        document.getElementById('formTempoDecorrido').value = `${matchHoras[1]} às ${matchHoras[2]}`;
+        calcularHorasAutomatico();
+        // Remove o trecho do horário do texto do motivo para ficar limpo
+        const motivoLimpo = obs.replace(matchHoras[0], '').replace(/^[\s\-:]+|[\s\-:]+$/g, '');
+        document.getElementById('formMotivo').value = motivoLimpo;
+      } else {
+        document.getElementById('formTempoDecorrido').value = '';
+        document.getElementById('formTotalHoras').value = oc.includes('falta') ? '07:00' : '';
+        document.getElementById('formMotivo').value = obs;
+      }
+    }
+
+    function calcularHorasAutomatico() {
+      const texto = document.getElementById('formTempoDecorrido').value;
+      const match = texto.match(/(\d{2}):(\d{2}).*?(\d{2}):(\d{2})/);
+      if (match) {
+        const min1 = parseInt(match[1]) * 60 + parseInt(match[2]);
+        const min2 = parseInt(match[3]) * 60 + parseInt(match[4]);
+        const diff = Math.abs(min2 - min1);
+        const h = String(Math.floor(diff / 60)).padStart(2, '0');
+        const m = String(diff % 60).padStart(2, '0');
+        document.getElementById('formTotalHoras').value = `${h}:${m}`;
+      }
+    }
+
+    function desmarcarCheckboxesTipo() {
+      ['chkAntecipacao', 'chkSaidaDurante', 'chkAtraso', 'chkAlteracao', 'chkHoraExcedente', 'chkOutros', 'chkFolga'].forEach(id => {
+        document.getElementById(id).checked = false;
+      });
+    }
+
+    function limparFormulario() {
+      document.getElementById('selectColaborador').value = '';
+      document.getElementById('selectOcorrencia').innerHTML = '<option value="">-- Preenchimento Manual / Novo --</option>';
+      document.getElementById('formNome').value = '';
+      document.getElementById('formSetor').value = 'Plástico';
+      document.getElementById('formTempoDecorrido').value = '';
+      document.getElementById('formTotalHoras').value = '';
+      document.getElementById('formMotivo').value = '';
+      document.getElementById('txtOutros').value = '';
+      desmarcarCheckboxesTipo();
+      ['chkCredito', 'chkDebito', 'chkAbonado', 'chkAutorizado', 'chkNaoAutorizado'].forEach(id => {
+        document.getElementById(id).checked = false;
+      });
+    }
+  </script>
+</body>
+</html>
