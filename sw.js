@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apontamento-v21';
+const CACHE_NAME = 'apontamento-v22';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
