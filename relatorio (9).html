@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatórios e Gráficos - Apontamentos</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=MieJGtghkc6iOjLr7viL7KB6-orJ1Y4434f-8iGGoVkH1u3_Nw4FfUrP1QdBRQs_FxvD0iriBiR4KUfnt5uLLGwsMtwxLYih4CGR5sMVlT7uXLWp3qjAH9Oc1j3-9X8ifgNCcDTb-Y6ohsYSdNxlzgoX7Lx4JuOAI6dwgvIuYIGbh0d1mkF6SA5mykkjlz6-7VjBRye62bKlVkIPcgbFg13iTtZ3p1NB1_fyTh16VtHHkBoFk8FSYUEu9ZJib_JmUslx28WmtLEt_lx7shsvEhx31EBOupJlkkEZCdbOr5YC4m-K4b723RPnwC3AB4AV" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      min-height: 100vh;
+      background-color: #0b132b;
+      color: #ffffff;
+      font-family: 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Notificação flutuante (Toast) compatível com PWA Mobile */
+.toast-aviso {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  left: 25px;
+  max-width: 400px;
+  margin: 0 auto;
+  background-color: #1c2541;
+  color: #ffffff;
+  border-left: 5px solid #2ec4b6;
+  border-top: 1px solid #2d3e6b;
+  border-right: 1px solid #2d3e6b;
+  border-bottom: 1px solid #2d3e6b;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  z-index: 10000;
+  font-weight: bold;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+.toast-aviso.mostrar {
+  opacity: 1;
+  transform: translateY(0);
+}
+.toast-aviso.erro {
+  border-left-color: #f72585;
+}
+    .container-fluid {
+      padding: 20px;
+      max-width: 100% !important;
+    }
+    .card-custom { 
+      background-color: #1c2541; 
+      border: none; 
+      border-radius: 12px; 
+      padding: 20px; 
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3); 
+    }
+    .stat-card h6 {
+      color: #4cc9f0 !important;
+      font-weight: 700 !important;
+      font-size: 0.70rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .form-control, .form-select { background-color: #0b132b; color: #fff; border: 1px solid #2d3e6b; font-size: 0.85rem; }
+    .form-control:focus, .form-select:focus { background-color: #0b132b; color: #fff; border-color: #4cc9f0; box-shadow: none; }
+    label, .form-label { color: #4cc9f0 !important; font-size: 0.8rem; }
+    .stat-card { background-color: #1c2541; border-left: 5px solid #4cc9f0; border-radius: 8px; padding: 15px; height: 100%; }
+    .table-dark-custom { background-color: #233055; color: #fff; margin-bottom: 0; }
+    .table-dark-custom th { background-color: #0b132b; color: #4cc9f0; border-color: #2d3e6b; text-align: center; }
+    .table-dark-custom td { background-color: #1c2541; color: #fff; border-color: #2d3e6b; vertical-align: middle; }
+    canvas { cursor: pointer; }
+    
+    .modal-custom {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 1050;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content-custom {
+      background-color: #1c2541;
+      border: 1px solid #4cc9f0;
+      border-radius: 12px;
+      padding: 25px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container-fluid">
+    <!-- CABEÇALHO E FILTROS GERAIS -->
+    <div class="card card-custom mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <div>
+          <h2 class="h4 mb-1 text-info">Relatórios e Análise de Desempenho</h2>
+          <p class="small m-0 text-white">Consulte presenças, faltas, horas líquidas,<br> absenteísmo e funcionários inativos.</p>
+        </div>
+        <div class="d-flex gap-2">
+           <a href="reclamacoes.html" class="btn btn-danger btn-sm fw-bold">⚠️ Reclamações de Clientes</a>
+          <button type="button" class="btn btn-warning btn-sm fw-bold" onclick="abrirModalCorrecao()">➕ Lançamento Manual / Retroativo</button>
+          <a href="index.html" class="btn btn-outline-light btn-sm">⬅ Voltar para Apontamentos</a>
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="sairSistema()" title="Bloquear Tela">🚪 Sair</button>
+        </div>
+      </div>
+      
+      <!-- LINHA DE FILTROS GERAIS -->
+      <div class="row g-2">
+        <div class="col-md-3">
+          <label class="form-label fw-bold">Funcionário:</label>
+          <input type="text" id="filtroFuncionario" class="form-control" list="listaFuncionarios" placeholder="Digite ou selecione..." oninput="atualizarRelatorio()" onchange="atualizarRelatorio()">
+          <datalist id="listaFuncionarios">
+            <option value="A carregar...">
+          </datalist>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold">Turno:</label>
+          <select id="filtroTurno" class="form-select" onchange="atualizarRelatorio()">
+            <option value="todos">Todos os Turnos</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold">Status / Ocorrência:</label>
+          <select id="filtroOcorrencia" class="form-select" onchange="atualizarRelatorio()">
+            <option value="todos">Todas</option>
+            <option value="Presente">Presente (100%)</option>
+            <option value="Falta">Falta</option>
+            <option value="Atraso">Atraso</option>
+            <option value="Saída Antecipada">Saída Antecipada</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold">Mês:</label>
+          <select id="filtroMes" class="form-select" onchange="atualizarRelatorio()">
+            <option value="todos">Todos os Meses</option>
+            <option value="01">Janeiro</option>
+            <option value="02">Fevereiro</option>
+            <option value="03">Março</option>
+            <option value="04">Abril</option>
+            <option value="05">Maio</option>
+            <option value="06">Junho</option>
+            <option value="07">Julho</option>
+            <option value="08">Agosto</option>
+            <option value="09">Setembro</option>
+            <option value="10">Outubro</option>
+            <option value="11">Novembro</option>
+            <option value="12">Dezembro</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold">Data Específica:</label>
+          <input type="date" id="filtroData" class="form-control" onchange="atualizarRelatorio()">
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+          <button type="button" class="btn btn-secondary w-100 btn-sm py-2" onclick="limparFiltros()" title="Limpar Filtros">🗑️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARDS DE MÉTRICAS (6 CARDS ADAPTADOS AO GRID DO BOOTSTRAP) -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card">
+          <h6 class="small">Presenças</h6>
+          <h2 id="cardPresencas" class="fs-4 fw-bold text-white mb-0">0</h2>
+        </div>
+      </div>
+      <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="border-left-color: #f72585;">
+          <h6 class="small">Total de Faltas</h6>
+          <h2 id="cardFaltas" class="fs-4 fw-bold text-white mb-0">0</h2>
+        </div>
+      </div>
+      <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="border-left-color: #ff5400;">
+          <h6 class="small">Absenteísmo</h6>
+          <h2 id="cardAbsenteismo" class="fs-5 fw-bold text-white mb-0">0 hrs</h2>
+        </div>
+      </div>
+      <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="border-left-color: #4361ee;">
+          <h6 class="small">Horas Líquidas</h6>
+          <h2 id="cardHoras" class="fs-5 fw-bold text-white mb-0">0 hrs</h2>
+        </div>
+      </div>
+      <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="border-left-color: #2ec4b6;">
+          <h6 class="small">Horas Totais (Mês)</h6>
+          <h2 id="cardHorasTotais" class="fs-5 fw-bold text-white mb-0">0 hrs</h2>
+          <small class="text-muted" style="font-size: 0.65rem;">Líq. + Absenteísmo</small>
+        </div>
+      </div>
+      <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="border-left-color: #ff9f1c;">
+          <h6 class="small">Inativos / Demitidos</h6>
+          <h2 id="cardInativosTotal" class="fs-6 fw-bold text-white mb-1">0 inativo(s)</h2>
+          <small id="cardInativosDetalhe" class="text-warning" style="font-size: 0.65rem;">Nenhum registo</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABELA DE RELATÓRIO DETALHADO -->
+    <div class="card card-custom mb-4" id="cardTabelaDetalhada" style="display: none;">
+      <h5 class="text-info mb-3">📋 Relatório Detalhado: <span id="nomeFuncionarioSelecionado" class="text-white"></span></h5>
+      <div class="table-responsive">
+        <table class="table table-dark-custom table-hover">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Funcionário</th>
+              <th>Turno</th>
+              <th>Ocorrência / Status</th>
+              <th>Detalhes / Justificativa</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpoTabelaDetalhada"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DICA DOS GRÁFICOS -->
+    <div class="text-end small mb-2" style="color: #4cc9f0 !important;">
+      💡 <i>Dica: Clique diretamente no nome de qualquer funcionário nos gráficos abaixo para gerir ou corrigir um registo.</i>
+    </div>
+
+    <!-- GRÁFICOS HORIZONTAIS COM ALTURA DINÂMICA -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card card-custom">
+          <h5 class="text-info mb-3">🏆 Assiduidade (Presenças)</h5>
+          <div id="containerAssiduos" style="position: relative; height: 400px; overflow-y: auto;">
+            <canvas id="graficoAssiduos"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card card-custom">
+          <h5 class="text-danger mb-3">⚠️ Faltas e Ocorrências</h5>
+          <div id="containerFaltosos" style="position: relative; height: 400px; overflow-y: auto;">
+            <canvas id="graficoFaltosos"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRÁFICO DE TENDÊNCIA TEMPORAL (LINHA) -->
+    <div class="card card-custom">
+      <h5 class="text-warning mb-3">📈 Tendência Temporal: Horas Perdidas (Absenteísmo) ao Longo do Mês</h5>
+      <div style="position: relative; height: 300px;">
+        <canvas id="graficoTendencia"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP MODAL DE EDIÇÃO / CORREÇÃO -->
+  <div id="modalEdicao" class="modal-custom">
+    <div class="modal-content-custom">
+      <h4 class="text-info mb-3">⚙️ Gestão de Apontamento</h4>
+      <form id="formModalEdicao" onsubmit="salvarEdicaoModal(event)">
+        <div class="mb-3">
+  <label class="form-label fw-bold">Funcionário:</label>
+  <input type="text" id="modalNome" class="form-control" list="listaFuncionarios" required placeholder="Digite ou selecione o funcionário...">
+</div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Data (DD/MM/AAAA):</label>
+          <input type="text" id="modalData" class="form-control" required placeholder="Ex: 07/11/2026">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Turno:</label>
+          <select id="modalTurno" class="form-select">
+            <option value="05h30 às 14h24">05h30 às 14h24</option>
+            <option value="14h24 às 23h18">14h24 às 23h18</option>
+            <option value="23h18 às 05h30">23h18 às 05h30</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Ocorrência / Status:</label>
+          <select id="modalOcorrencia" class="form-select" onchange="verificarOcorrenciaModal()">
+            <option value="Presente">Presente</option>
+            <option value="Falta">Falta</option>
+            <option value="Presente + Atraso">Presente + Atraso</option>
+            <option value="Presente + Saída Antecipada">Presente + Saída Antecipada</option>
+          </select>
+        </div>
+        
+        <!-- Campos Dinâmicos de Horário -->
+        <div id="blocoHorarios" class="row g-2 mb-3" style="display: none;">
+          <div class="col-6">
+            <label class="form-label fw-bold" id="labelHoraInicio">Início:</label>
+            <input type="time" id="modalHoraInicio" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-bold" id="labelHoraFim">Fim:</label>
+            <input type="time" id="modalHoraFim" class="form-control">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Observação / Justificativa:</label>
+          <input type="text" id="modalObs" class="form-control" placeholder="Ex: Motivo médico ou observação">
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModal()">Cancelar</button>
+          <button type="submit" class="btn btn-info btn-sm fw-bold">Salvar Apontamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyt0-k9jkWcIHe4nQcgjyWe_PADniW1q1SLLB3gdPbHKcXIjllPyZVpRl7C-mQ1cp32_w/exec";
+    let dadosBrutosGlobal = [];
+    let dadosInativosGlobal = [];
+    let chartAssiduos = null;
+    let chartFaltosos = null;
+    let chartTendencia = null;
+
+    window.onload = function() {
+      carregarDadosRelatorio();
+    };
+    function mostrarToast(mensagem, tipo = "sucesso") {
+  const toast = document.getElementById("toastNotificacao");
+  const icone = document.getElementById("toastIcone");
+  const texto = document.getElementById("toastTexto");
+
+  texto.innerText = mensagem;
+  
+  if (tipo === "erro") {
+    toast.classList.add("erro");
+    icone.innerText = "⚠️";
+  } else {
+    toast.classList.remove("erro");
+    icone.innerText = "✅";
+  }
+
+  toast.classList.add("mostrar");
+
+  // Desaparece sozinho após 3 segundos
+  setTimeout(() => {
+    toast.classList.remove("mostrar");
+  }, 3000);
+}
+    function sairSistema() {
+  localStorage.removeItem("usuarioLogado");
+  localStorage.removeItem("perfilUsuario");
+  sessionStorage.removeItem("usuarioLogado");
+  sessionStorage.removeItem("perfilUsuario");
+  window.location.href = "index.html";
+}
+
+    function carregarDadosRelatorio() {
+      Promise.all([
+        fetch(`${API_URL}?action=getRelatorio`).then(res => res.json()),
+        fetch(`${API_URL}?action=getInativos`).then(res => res.json())
+      ])
+      .then(([dadosRel, dadosInat]) => {
+        dadosBrutosGlobal = dadosRel;
+        dadosInativosGlobal = dadosInat;
+        popularSelectFuncionarios(dadosRel);
+        popularSelectTurnos(dadosRel);
+        atualizarRelatorio();
+      })
+      .catch(err => alert("Erro ao carregar dados do relatório: " + err.message));
+    }
+
+    function popularSelectFuncionarios(dados) {
+      const datalist = document.getElementById('listaFuncionarios');
+      const funcionarios = [...new Set(dados.map(item => item.nome))].sort();
+      datalist.innerHTML = '';
+      funcionarios.forEach(nome => {
+        let opt = document.createElement('option');
+        opt.value = nome;
+        datalist.appendChild(opt);
+      });
+    }
+
+    function popularSelectTurnos(dados) {
+      const select = document.getElementById('filtroTurno');
+      const turnos = [...new Set(dados.map(item => item.turno || 'Geral'))].sort();
+      
+      select.innerHTML = '<option value="todos">Todos os Turnos</option>';
+      turnos.forEach(turno => {
+        let opt = document.createElement('option');
+        opt.value = turno;
+        opt.innerText = `Turno: ${turno}`;
+        select.appendChild(opt);
+      });
+    }
+
+    function formatarDataExibicao(dataStr) {
+      if (!dataStr) return '';
+      if (dataStr.includes('T')) {
+        let partesData = dataStr.split('T')[0].split('-');
+        if (partesData.length === 3) {
+          return `${partesData[2]}/${partesData[1]}/${partesData[0]}`;
+        }
+      }
+      return dataStr;
+    }
+
+    function limparFiltros() {
+      document.getElementById('filtroFuncionario').value = "";
+      document.getElementById('filtroTurno').value = "todos";
+      document.getElementById('filtroOcorrencia').value = "todos";
+      document.getElementById('filtroMes').value = "todos";
+      document.getElementById('filtroData').value = "";
+      atualizarRelatorio();
+    }
+
+    function excluirRegisto(indexOriginal) {
+      if (confirm("Tem certeza que deseja excluir este apontamento incorreto?")) {
+        fetch(`${API_URL}?action=excluir&index=${indexOriginal}`)
+          .then(res => res.text())
+          .then(() => {
+            alert("Registo excluído com sucesso!");
+            carregarDadosRelatorio();
+          })
+          .catch(err => alert("Erro ao excluir: " + err.message));
+      }
+    }
+
+  function abrirModalCorrecao(nomePredefinido = "") {
+  let hoje = new Date();
+  let dia = String(hoje.getDate()).padStart(2, '0');
+  let mes = String(hoje.getMonth() + 1).padStart(2, '0');
+  let ano = hoje.getFullYear();
+  let dataSugerida = `${dia}/${mes}/${ano}`;
+
+  const inputNome = document.getElementById('modalNome');
+  
+  if (nomePredefinido) {
+    inputNome.value = nomePredefinido.trim().toUpperCase();
+    inputNome.readOnly = true; // Bloqueia se veio do clique no gráfico
+  } else {
+    inputNome.value = "";
+    inputNome.readOnly = false; // Permite digitar ou escolher se veio do botão do topo
+  }
+
+  document.getElementById('modalData').value = dataSugerida;
+  document.getElementById('modalTurno').value = "05h30 às 14h24";
+  document.getElementById('modalOcorrencia').value = "Presente";
+  document.getElementById('modalHoraInicio').value = "";
+  document.getElementById('modalHoraFim').value = "";
+  document.getElementById('modalObs').value = "";
+
+  verificarOcorrenciaModal();
+  document.getElementById('modalEdicao').style.display = 'flex';
+}
+
+    function verificarOcorrenciaModal() {
+      const oc = document.getElementById('modalOcorrencia').value;
+      const bloco = document.getElementById('blocoHorarios');
+      const lblInicio = document.getElementById('labelHoraInicio');
+      const lblFim = document.getElementById('labelHoraFim');
+
+      if (oc.includes("Atraso")) {
+        bloco.style.display = 'flex';
+        lblInicio.innerText = "Início do Atraso:";
+        lblFim.innerText = "Fim do Atraso:";
+      } else if (oc.includes("Saída Antecipada")) {
+        bloco.style.display = 'flex';
+        lblInicio.innerText = "Saiu às:";
+        lblFim.innerText = "Fim do Turno:";
+      } else {
+        bloco.style.display = 'none';
+      }
+    }
+
+    function fecharModal() {
+      document.getElementById('modalEdicao').style.display = 'none';
+    }
+
+    function salvarEdicaoModal(event) {
+      event.preventDefault();
+      const nome = document.getElementById('modalNome').value;
+      const dataInput = document.getElementById('modalData').value;
+      const turno = document.getElementById('modalTurno').value;
+      const ocorrencia = document.getElementById('modalOcorrencia').value;
+      let obsDigitada = document.getElementById('modalObs').value.trim();
+
+      const hInicio = document.getElementById('modalHoraInicio').value;
+      const hFim = document.getElementById('modalHoraFim').value;
+      let obsFinal = obsDigitada;
+
+      if ((ocorrencia.includes("Atraso") || ocorrencia.includes("Saída Antecipada")) && hInicio && hFim) {
+        let horarioFormatado = `${hInicio} às ${hFim}`;
+        obsFinal = obsDigitada ? `${horarioFormatado} - ${obsDigitada}` : horarioFormatado;
+      }
+
+      let registoExistenteIndex = -1;
+      dadosBrutosGlobal.forEach((item, idx) => {
+        if (item.nome && item.nome.trim().toUpperCase() === nome.trim().toUpperCase()) {
+          let dataLimpa = formatarDataExibicao(item.data);
+          if (dataLimpa === dataInput) {
+            registoExistenteIndex = idx;
+          }
+        }
+      });
+
+      const executarEnvio = () => {
+        const dadosNovo = { data: dataInput, nome: nome, turno: turno, ocorrencia: ocorrencia, obs: obsFinal };
+        fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(dadosNovo),
+          headers: { "Content-Type": "text/plain;charset=utf-8" }
+        })
+        .then(res => res.text())
+        .then(() => {
+          fecharModal();
+          alert("Apontamento salvo com sucesso!");
+          carregarDadosRelatorio();
+        })
+        .catch(err => alert("Erro ao salvar: " + err.message));
+      };
+
+      if (registoExistenteIndex !== -1) {
+        let atual = dadosBrutosGlobal[registoExistenteIndex];
+        if (confirm(`Já existe um registo para ${nome} na data ${dataInput} (${atual.ocorrencia}). Deseja SUBSTITUIR este registo?`)) {
+          fetch(`${API_URL}?action=excluir&index=${registoExistenteIndex}`)
+            .then(res => res.text())
+            .then(() => executarEnvio())
+            .catch(err => alert("Erro ao atualizar: " + err.message));
+        }
+      } else {
+        executarEnvio();
+      }
+    }
+
+    // FORMATAÇÃO AMIGÁVEL EM HORAS E MINUTOS
+    function formatarHorasMinutos(totalMinutos) {
+      if (!totalMinutos || totalMinutos <= 0) return "0 hrs";
+      const horas = Math.floor(totalMinutos / 60);
+      const minutos = totalMinutos % 60;
+      if (minutos === 0) {
+        return `${horas} hrs`;
+      }
+      return `${horas}h ${minutos}m`;
+    }
+
+    // MOTOR DE CÁLCULO UNIFICADO E CORRETO
+    function calcularMinutosItem(item) {
+      const rawOc = item.ocorrencia || item.OCORRENCIA || item.status || "";
+      const oc = rawOc.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      
+      const rawObs = item.obs || item.OBS || item.observacao || item.Observacao || "";
+      const obs = rawObs.toLowerCase();
+      
+      let res = { trabalhados: 474, ausencia: 0 };
+
+      if (oc.includes("falta")) {
+        res.ausencia = 474; 
+        res.trabalhados = 0;
+      } else if (oc.includes("presente")) {
+        let matchHoras = obs.match(/(\d{2}:\d{2})/g);
+
+        if (matchHoras && matchHoras.length >= 2) {
+          let m1 = parseInt(matchHoras[0].split(':')[0]) * 60 + parseInt(matchHoras[0].split(':')[1]);
+          let m2 = parseInt(matchHoras[1].split(':')[0]) * 60 + parseInt(matchHoras[1].split(':')[1]);
+          
+          res.ausencia = Math.abs(m2 - m1);
+          res.trabalhados = Math.max(0, 474 - res.ausencia);
+        } else {
+          res.trabalhados = 474;
+          res.ausencia = 0;
+        }
+      }
+      return res;
+    }
+
+    function atualizarRelatorio() {
+      const funcFiltro = document.getElementById('filtroFuncionario').value.trim().toUpperCase();
+      const turnoFiltro = document.getElementById('filtroTurno').value;
+      const ocFiltro = document.getElementById('filtroOcorrencia').value;
+      const mesFiltro = document.getElementById('filtroMes').value;
+      const dataFiltroInput = document.getElementById('filtroData').value;
+
+      let dataFiltroFormatada = "";
+      if (dataFiltroInput) {
+        const p = dataFiltroInput.split('-');
+        dataFiltroFormatada = `${p[2]}/${p[1]}/${p[0]}`;
+      }
+
+      let dadosComIndice = dadosBrutosGlobal.map((item, index) => ({ ...item, indexOriginal: index }));
+
+      let filtrados = dadosComIndice.filter(item => {
+        let matchFunc = !funcFiltro || (item.nome && item.nome.toUpperCase().includes(funcFiltro));
+        let matchTurno = turnoFiltro === "todos" || (item.turno && item.turno === turnoFiltro);
+        
+        let rawOcItem = item.ocorrencia || item.OCORRENCIA || item.status || "";
+        let ocItem = rawOcItem.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        
+        let matchOc = true;
+        if (ocFiltro === "Presente") {
+          matchOc = ocItem === "presente" && !ocItem.includes("atraso") && !ocItem.includes("saida");
+        } else if (ocFiltro === "Falta") {
+          matchOc = ocItem.includes("falta");
+        } else if (ocFiltro === "Atraso") {
+          matchOc = ocItem.includes("atraso");
+        } else if (ocFiltro === "Saída Antecipada") {
+          matchOc = ocItem.includes("saida");
+        }
+
+        let dataLimpa = formatarDataExibicao(item.data);
+        let matchData = !dataFiltroFormatada || dataLimpa === dataFiltroFormatada;
+        let matchMes = true;
+        if (mesFiltro !== "todos" && dataLimpa) {
+          const mesItem = dataLimpa.split('/')[1];
+          matchMes = (mesItem === mesFiltro);
+        }
+
+        return matchFunc && matchTurno && matchOc && matchData && matchMes;
+      });
+
+      let mapaDiasTrabalhados = {};
+      let faltas = 0;
+      let totalMinutosAbsenteismo = 0;
+      let totalMinutosTrabalhados = 0;
+
+      filtrados.forEach(item => {
+        const nome = item.nome || "DESCONHECIDO";
+        let dataLimpa = formatarDataExibicao(item.data);
+        const chaveDia = `${nome}|${dataLimpa}`;
+        const rawOc = item.ocorrencia || item.OCORRENCIA || item.status || "";
+        const oc = rawOc.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+        let calc = calcularMinutosItem(item);
+
+        if (oc.includes("presente")) {
+          mapaDiasTrabalhados[chaveDia] = true;
+          totalMinutosAbsenteismo += calc.ausencia;
+          totalMinutosTrabalhados += calc.trabalhados;
+        }
+
+        if (oc.includes("falta")) {
+          faltas++;
+          totalMinutosAbsenteismo += 474;
+          delete mapaDiasTrabalhados[chaveDia];
+        }
+      });
+
+      let presencas = Object.keys(mapaDiasTrabalhados).length;
+
+      document.getElementById('cardPresencas').innerText = presencas;
+      document.getElementById('cardFaltas').innerText = faltas;
+      document.getElementById('cardAbsenteismo').innerText = formatarHorasMinutos(totalMinutosAbsenteismo);
+      document.getElementById('cardHoras').innerText = formatarHorasMinutos(totalMinutosTrabalhados);
+      
+      // SOMA AUTOMÁTICA DAS HORAS TOTAIS (LÍQUIDAS + ABSENTEÍSMO)
+      let totalMinutosPrevistos = totalMinutosTrabalhados + totalMinutosAbsenteismo;
+      document.getElementById('cardHorasTotais').innerText = formatarHorasMinutos(totalMinutosPrevistos);
+
+      let totalInativosQtd = dadosInativosGlobal.length;
+      let totalHorasInativos = dadosInativosGlobal.reduce((acc, curr) => acc + (Number(curr.horas) || 0), 0);
+      let nomesInativos = dadosInativosGlobal.map(i => i.nome).join(', ');
+
+      document.getElementById('cardInativosTotal').innerText = `${totalInativosQtd} inativo(s)`;
+      document.getElementById('cardInativosDetalhe').innerText = totalInativosQtd > 0 ? `${totalHorasInativos} hrs | ${nomesInativos}` : "Nenhum registo";
+
+      const cardTabela = document.getElementById('cardTabelaDetalhada');
+      const corpoTabela = document.getElementById('corpoTabelaDetalhada');
+      const spanNomeFunc = document.getElementById('nomeFuncionarioSelecionado');
+
+      if (funcFiltro.length > 0 || turnoFiltro !== "todos" || ocFiltro !== "todos" || mesFiltro !== "todos" || dataFiltroFormatada.length > 0) {
+        cardTabela.style.display = 'block';
+        let detalheTexto = [];
+        if (funcFiltro) detalheTexto.push(document.getElementById('filtroFuncionario').value);
+        if (turnoFiltro !== "todos") detalheTexto.push(`Turno: ${turnoFiltro}`);
+        if (ocFiltro !== "todos") detalheTexto.push(`Status: ${ocFiltro}`);
+        if (mesFiltro !== "todos") detalheTexto.push(`Mês: ${mesFiltro}`);
+        if (dataFiltroFormatada) detalheTexto.push(`Data: ${dataFiltroFormatada}`);
+        
+        spanNomeFunc.innerText = detalheTexto.join(' | ');
+        corpoTabela.innerHTML = '';
+
+        if (filtrados.length === 0) {
+          corpoTabela.innerHTML = `<tr><td colspan="6" class="text-center text-muted">Nenhum registo encontrado para os filtros atuais.</td></tr>`;
+        } else {
+          filtrados.forEach(reg => {
+            let badgeClass = "bg-secondary";
+            let rawOcLower = reg.ocorrencia || reg.OCORRENCIA || reg.status || "";
+            let ocLower = rawOcLower.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            
+            if (ocLower.includes("presente") && !ocLower.includes("atraso") && !ocLower.includes("saida")) {
+              badgeClass = "bg-success";
+            } else if (ocLower.includes("atraso") || ocLower.includes("saida")) {
+              badgeClass = "bg-warning text-dark";
+            } else if (ocLower.includes("falta")) {
+              badgeClass = "bg-danger";
+            }
+
+            let obsTexto = reg.obs || reg.OBS || reg.observacao || reg.Observacao || "";
+
+            corpoTabela.innerHTML += `
+              <tr>
+                <td class="text-center">${formatarDataExibicao(reg.data)}</td>
+                <td class="fw-bold text-info">${reg.nome || '-'}</td>
+                <td class="text-center">${reg.turno || '-'}</td>
+                <td class="text-center"><span class="badge ${badgeClass} px-2 py-1">${reg.ocorrencia}</span></td>
+                <td>${obsTexto ? `<span class="text-warning">📝 ${obsTexto}</span>` : '<span class="text-muted">Sem observações / Justificativas</span>'}</td>
+                <td class="text-center">
+                  <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="excluirRegisto(${reg.indexOriginal})" title="Excluir Registo">🗑️ Excluir</button>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      } else {
+        cardTabela.style.display = 'none';
+      }
+
+      renderizarGraficos(dadosBrutosGlobal, turnoFiltro, ocFiltro, funcFiltro, mesFiltro, dataFiltroFormatada);
+    }
+
+    function renderizarGraficos(dados, turnoFiltro, ocFiltro, funcFiltro, mesFiltro, dataFiltroFormatada) {
+      const estatisticasPorNome = {};
+      const absenteismoPorData = {};
+
+      const todosFuncionarios = [...new Set(dados.map(item => item.nome).filter(Boolean))];
+      todosFuncionarios.forEach(nome => {
+        estatisticasPorNome[nome] = { diasTrabalhadosSet: new Set(), diasFaltaSet: new Set(), presencas: 0, faltas: 0, ocorrencias: 0, minutosPerdidos: 0 };
+      });
+
+      dados.forEach(item => {
+        const turnoItem = item.turno || 'Geral';
+        if (turnoFiltro !== 'todos' && turnoItem !== turnoFiltro) return; 
+
+        const nome = item.nome;
+        if (!nome) return;
+        if (funcFiltro && !nome.toUpperCase().includes(funcFiltro)) return;
+
+        let rawOcItem = item.ocorrencia || item.OCORRENCIA || item.status || "";
+        let ocItem = rawOcItem.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        
+        let matchOc = true;
+        if (ocFiltro === "Presente") {
+          matchOc = ocItem === "presente" && !ocItem.includes("atraso") && !ocItem.includes("saida");
+        } else if (ocFiltro === "Falta") {
+          matchOc = ocItem.includes("falta");
+        } else if (ocFiltro === "Atraso") {
+          matchOc = ocItem.includes("atraso");
+        } else if (ocFiltro === "Saída Antecipada") {
+          matchOc = ocItem.includes("saida");
+        }
+        if (!matchOc) return;
+
+        let dataLimpa = formatarDataExibicao(item.data);
+        if (dataFiltroFormatada && dataLimpa !== dataFiltroFormatada) return;
+
+        if (mesFiltro !== "todos" && dataLimpa) {
+          const mesItem = dataLimpa.split('/')[1];
+          if (mesItem !== mesFiltro) return;
+        }
+
+        if (!estatisticasPorNome[nome]) {
+          estatisticasPorNome[nome] = { diasTrabalhadosSet: new Set(), diasFaltaSet: new Set(), presencas: 0, faltas: 0, ocorrencias: 0, minutosPerdidos: 0 };
+        }
+
+        const rawOc = item.ocorrencia || item.OCORRENCIA || item.status || "";
+        const oc = rawOc.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        let calc = calcularMinutosItem(item);
+
+        if (oc.includes("presente")) {
+          estatisticasPorNome[nome].diasTrabalhadosSet.add(dataLimpa);
+          estatisticasPorNome[nome].minutosPerdidos += calc.ausencia;
+        }
+
+        if (oc.includes("falta")) {
+          estatisticasPorNome[nome].diasFaltaSet.add(dataLimpa);
+          estatisticasPorNome[nome].faltas++;
+          estatisticasPorNome[nome].ocorrencias++;
+          estatisticasPorNome[nome].minutosPerdidos += 474;
+        } else if (oc.includes("atraso") || oc.includes("saida")) {
+          estatisticasPorNome[nome].ocorrencias++;
+        }
+
+        if (dataLimpa) {
+          absenteismoPorData[dataLimpa] = (absenteismoPorData[dataLimpa] || 0) + (calc.ausencia / 60);
+        }
+      });
+
+      Object.keys(estatisticasPorNome).forEach(nome => {
+        let obj = estatisticasPorNome[nome];
+        obj.diasFaltaSet.forEach(diaFalta => {
+          obj.diasTrabalhadosSet.delete(diaFalta);
+        });
+        obj.presencas = obj.diasTrabalhadosSet.size;
+      });
+
+      const listaAssiduos = Object.entries(estatisticasPorNome).map(([n, obj]) => [n, obj.presencas]).sort((a,b) => b[1] - a[1]);
+      const listaFaltosos = Object.entries(estatisticasPorNome).map(([n, obj]) => [n, obj.ocorrencias, obj]).sort((a,b) => b[1] - a[1]);
+      
+      const qtdFuncionarios = listaAssiduos.length;
+      const alturaDinamica = Math.max(350, qtdFuncionarios * 30);
+      document.getElementById('containerAssiduos').style.height = alturaDinamica + 'px';
+      document.getElementById('containerFaltosos').style.height = alturaDinamica + 'px';
+
+      const datasOrdenadas = Object.keys(absenteismoPorData).sort((a, b) => {
+        let partesA = a.split('/');
+        let partesB = b.split('/');
+        return new Date(partesA[2], partesA[1]-1, partesA[0]) - new Date(partesB[2], partesB[1]-1, partesB[0]);
+      });
+      const valoresTendencia = datasOrdenadas.map(d => Number(absenteismoPorData[d].toFixed(1)));
+
+      if (chartAssiduos) chartAssiduos.destroy();
+      if (chartFaltosos) chartFaltosos.destroy();
+      if (chartTendencia) chartTendencia.destroy();
+
+      function aoClicarNoGrafico(event, elements, chart) {
+        if (elements.length > 0) {
+          const index = elements[0].index;
+          const nomeFuncionario = chart.data.labels[index];
+          abrirModalCorrecao(nomeFuncionario);
+        }
+      }
+
+      chartAssiduos = new Chart(document.getElementById('graficoAssiduos').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: listaAssiduos.map(i => i[0]),
+          datasets: [{ label: 'Presenças', data: listaAssiduos.map(i => i[1]), backgroundColor: '#4cc9f0' }]
+        },
+        options: { 
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          onClick: aoClicarNoGrafico,
+          plugins: { 
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const dFunc = estatisticasPorNome[context.label];
+                  return [` Dias Trabalhados: ${dFunc.presencas}`, ` Faltas: ${dFunc.faltas}`, ` Ocorrências: ${dFunc.ocorrencias}`, ` Horas de Absenteísmo: ${(dFunc.minutosPerdidos / 60).toFixed(1)} hrs`, ` 🖱️ Clique para abrir modal de edição`];
+                }
+              }
+            }
+          }, 
+          scales: { x: { ticks: { color: '#fff' }, grid: { color: '#2d3e6b' } }, y: { ticks: { color: '#fff', font: { size: 11 } }, grid: { display: false } } } 
+        }
+      });
+
+      chartFaltosos = new Chart(document.getElementById('graficoFaltosos').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: listaFaltosos.map(i => i[0]),
+          datasets: [{ label: 'Ocorrências', data: listaFaltosos.map(i => i[1]), backgroundColor: '#f72585' }]
+        },
+        options: { 
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          onClick: aoClicarNoGrafico,
+          plugins: { 
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const dFunc = estatisticasPorNome[context.label];
+                  return [` Total de Ocorrências: ${dFunc.ocorrencias}`, ` Faltas: ${dFunc.faltas}`, ` Horas de Absenteísmo: ${(dFunc.minutosPerdidos / 60).toFixed(1)} hrs`, ` 🖱️ Clique para abrir modal de edição`];
+                }
+              }
+            }
+          }, 
+          scales: { x: { ticks: { color: '#fff' }, grid: { color: '#2d3e6b' } }, y: { ticks: { color: '#fff', font: { size: 11 } }, grid: { display: false } } } 
+        }
+      });
+
+      chartTendencia = new Chart(document.getElementById('graficoTendencia').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: datasOrdenadas,
+          datasets: [{
+            label: 'Horas Perdidas',
+            data: valoresTendencia,
+            borderColor: '#ff9f1c',
+            backgroundColor: 'rgba(255, 159, 28, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#fff' }, grid: { color: '#2d3e6b' } },
+            y: { ticks: { color: '#fff' }, grid: { color: '#2d3e6b' } }
+          }
+        }
+      });
+    }
+  </script>
+  <div id="toastNotificacao" class="toast-aviso">
+  <span id="toastIcone">✅</span>
+  <span id="toastTexto">Operação realizada!</span>
+</div>
+</body>
+</html>
