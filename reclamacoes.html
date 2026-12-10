@@ -10,7 +10,6 @@
     body { background-color: #0b132b; color: #fff; font-family: 'Segoe UI', sans-serif; padding: 20px; }
     .card-custom { background-color: #1c2541; border: none; border-radius: 12px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); margin-bottom: 20px; }
     
-    /* Cartões de KPIs */
     .kpi-card { background-color: #1c2541; border-radius: 12px; padding: 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); height: 100%; display: flex; flex-direction: column; justify-content: center; }
     .kpi-title { font-size: 0.75rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
     .kpi-value { font-size: 1.65rem; font-weight: bold; color: #fff; line-height: 1.2; }
@@ -46,7 +45,6 @@
       box-shadow: 0 5px 15px rgba(0,0,0,0.5);
     }
 
-    /* Notificação flutuante (Toast) compatível com PWA Mobile */
     .toast-aviso {
       position: fixed;
       bottom: 25px;
@@ -82,7 +80,6 @@
       border-left-color: #f72585;
     }
 
-    /* ESTILOS DE IMPRESSÃO / PDF A4 (FLUXO CONTÍNUO E COMPACTO) */
     #cabecalhoImpressao, #areaImpressaoDoisPorFolha { display: none; }
 
     @media print {
@@ -164,7 +161,6 @@
 <body>
 
   <div class="container-fluid">
-    <!-- CABEÇALHO DE IMPRESSÃO -->
     <div id="cabecalhoImpressao">
       <div class="d-flex justify-content-between align-items-center">
         <div>
@@ -178,10 +174,8 @@
       </div>
     </div>
 
-    <!-- ÁREA DE IMPRESSÃO AGRUPADA POR FUNCIONÁRIO -->
     <div id="areaImpressaoDoisPorFolha"></div>
 
-    <!-- CABEÇALHO INTERATIVO -->
     <div class="card card-custom d-flex flex-row justify-content-between align-items-center flex-wrap gap-3 no-print">
       <div>
         <h2 class="h4 mb-1 text-info">Gestão de Reclamações de Clientes</h2>
@@ -197,7 +191,6 @@
       </div>
     </div>
 
-    <!-- CARTÕES DE KPIs -->
     <div class="row g-3 mb-4 no-print">
       <div class="col-md-3 col-sm-6">
         <div class="kpi-card border-kpi-info">
@@ -229,7 +222,6 @@
       </div>
     </div>
 
-    <!-- FILTROS -->
     <div class="card card-custom no-print">
       <div class="row g-2">
         <div class="col-md-2">
@@ -287,7 +279,6 @@
       </div>
     </div>
 
-    <!-- GRÁFICOS ANALÍTICOS -->
     <div class="row g-4 mb-4 no-print">
       <div class="col-md-4">
         <div class="card card-custom">
@@ -315,7 +306,6 @@
       </div>
     </div>
 
-    <!-- TABELA DETALHADA -->
     <div class="card card-custom tabela-normal-print">
       <h5 class="text-info mb-3 no-print">📋 Registo Detalhado de Reclamações</h5>
       <div class="table-responsive">
@@ -339,7 +329,6 @@
     </div>
   </div>
 
-  <!-- MODAL DE CADASTRO / EDIÇÃO -->
   <div id="modalReclamacao" class="modal-custom no-print">
     <div class="modal-content-custom">
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -410,6 +399,35 @@
     let chartMotivos = null;
     let indexConfirmarExcluir = null;
 
+    // Cache inteligente com validade de 3 minutos (180.000 ms) para evitar travamento entre abas
+    async function fetchComCache(action, forcarAtualizacao = false) {
+      const chave = `pwa_cache_${action}`;
+      const agora = Date.now();
+      const salvo = localStorage.getItem(chave);
+
+      if (!forcarAtualizacao && salvo) {
+        try {
+          const obj = JSON.parse(salvo);
+          if (agora - obj.timestamp < 180000) {
+            return obj.dados;
+          }
+        } catch (e) {}
+      }
+
+      const res = await fetch(`${API_URL}?action=${action}`);
+      const dados = await res.json();
+      try {
+        localStorage.setItem(chave, JSON.stringify({ timestamp: agora, dados }));
+      } catch (e) {}
+      return dados;
+    }
+
+    function limparCachePWA() {
+      Object.keys(localStorage)
+        .filter(k => k.startsWith('pwa_cache_'))
+        .forEach(k => localStorage.removeItem(k));
+    }
+
     window.onload = function() {
       carregarDadosIniciais();
     };
@@ -444,10 +462,10 @@
       window.location.href = "index.html";
     }
 
-    function carregarDadosIniciais() {
+    function carregarDadosIniciais(forcar = false) {
       Promise.all([
-        fetch(`${API_URL}?action=getReclamacoes`).then(res => res.json()).catch(() => []),
-        fetch(`${API_URL}?action=getFuncionarios`).then(res => res.json()).catch(() => [])
+        fetchComCache('getReclamacoes', forcar).catch(() => []),
+        fetchComCache('getFuncionarios', forcar).catch(() => [])
       ])
       .then(([reclamacoes, funcionarios]) => {
         reclamacoesGlobais = reclamacoes.map((item, idx) => ({ ...item, indexOriginal: idx }));
@@ -558,9 +576,10 @@
       })
       .then(res => res.text())
       .then(() => {
+        limparCachePWA();
         mostrarToast(indexOriginal === -1 ? "Reclamação registada com sucesso!" : "Reclamação atualizada com sucesso!");
         fecharModal();
-        carregarDadosIniciais();
+        carregarDadosIniciais(true);
       })
       .catch(err => {
         mostrarToast("Erro ao salvar: " + err.message, "erro");
@@ -590,8 +609,9 @@
       fetch(`${API_URL}?action=excluirReclamacao&index=${indexOriginal}`)
         .then(res => res.text())
         .then(() => {
+          limparCachePWA();
           mostrarToast("Reclamação excluída com sucesso!");
-          carregarDadosIniciais();
+          carregarDadosIniciais(true);
         })
         .catch(err => {
           mostrarToast("Erro ao excluir: " + err.message, "erro");
@@ -707,7 +727,8 @@
         return;
       }
 
-      let csv = "\uFEFFData;Funcionario;Produto;Cliente;Motivo;Observacao\n";
+      let csv = "﻿Data;Funcionario;Produto;Cliente;Motivo;Observacao
+";
 
       dadosFiltradosAtuais.forEach(item => {
         let data = formatarDataExibicao(item.data);
@@ -715,9 +736,11 @@
         let prod = (item.produto || "").replace(/;/g, ",");
         let cli = (item.cliente || "-").replace(/;/g, ",");
         let mot = (item.motivo || "").replace(/;/g, ",");
-        let obs = (item.obs || "-").replace(/;/g, ",").replace(/\n/g, " ");
+        let obs = (item.obs || "-").replace(/;/g, ",").replace(/
+/g, " ");
 
-        csv += `${data};${func};${prod};${cli};${mot};${obs}\n`;
+        csv += `${data};${func};${prod};${cli};${mot};${obs}
+`;
       });
 
       let blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });

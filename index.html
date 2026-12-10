@@ -6,11 +6,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=pavhSaQijgaMr9EkC806xsg_XfyhPHdaj5P5p4a3XwonoZmITmLTlGa0K5aDCTNpI8RZiYwsZsg3JfYexRSHAXOrm5vngj7ZUXXdg8xSYfwdObNueinWLaC-wsxWu_x7BTUOSEgeL7vAI4SE1gNqW6HiskFj59NXXd2ECnew4I6ozdFWROyMF3pgmAixcn3CiNx6KkvkeRGaMsCa60hFsSSkoLu9-hbD14Acw_cXDwAm1ZViIuHGJ5XY2RPKAT8I6r8vkkOtA0dzpgkTHMeTQTwUlrLIKl4HJOllzzqxdqPjxRvJIyvey-Z4grY_T02s" charset="UTF-8"></script><script>
+  <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => console.log('PWA pronto!'))
-        .catch((err) => console.log('Erro no PWA:', err));
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('PWA pronto!'))
+          .catch((err) => console.log('Erro no PWA:', err));
+      });
     }
   </script>
   
@@ -23,7 +25,6 @@
       margin: 0; padding: 0; width: 100vw; min-height: 100vh;
       background-color: #0b132b; color: #ffffff; font-family: 'Segoe UI', sans-serif; overflow-x: hidden;
     }
-    /* Notificação flutuante (Toast) compatível com PWA Mobile */
     .toast-aviso {
       position: fixed;
       bottom: 25px;
@@ -187,7 +188,35 @@
     let totalFuncionarios = 0;
     let confirmarExclusao = false;
 
-    // Verifica login persistente no localStorage
+    // Cache inteligente com validade de 3 minutos (180.000 ms) para evitar travamento entre abas
+    async function fetchComCache(action, forcarAtualizacao = false) {
+      const chave = `pwa_cache_${action}`;
+      const agora = Date.now();
+      const salvo = localStorage.getItem(chave);
+
+      if (!forcarAtualizacao && salvo) {
+        try {
+          const obj = JSON.parse(salvo);
+          if (agora - obj.timestamp < 180000) {
+            return obj.dados;
+          }
+        } catch (e) {}
+      }
+
+      const res = await fetch(`${API_URL}?action=${action}`);
+      const dados = await res.json();
+      try {
+        localStorage.setItem(chave, JSON.stringify({ timestamp: agora, dados }));
+      } catch (e) {}
+      return dados;
+    }
+
+    function limparCachePWA() {
+      Object.keys(localStorage)
+        .filter(k => k.startsWith('pwa_cache_'))
+        .forEach(k => localStorage.removeItem(k));
+    }
+
     if (localStorage.getItem("usuarioLogado")) {
       document.getElementById("telaLogin").style.display = "none";
     }
@@ -264,8 +293,7 @@
     };
 
     function carregarDados() {
-      fetch(`${API_URL}?action=getFuncionarios`)
-        .then(res => res.json())
+      fetchComCache('getFuncionarios')
         .then(dados => {
           popularSelectTurnos(dados);
           renderizarTabelasPorTurno(dados);
@@ -419,6 +447,7 @@
       })
       .then(res => res.json())
       .then(resp => {
+        limparCachePWA();
         mostrarToast(resp.mensagem || "Funcionário cadastrado!");
         setTimeout(() => location.reload(), 1500);
       })
@@ -446,7 +475,6 @@
 
       const btn = document.getElementById('btnRemoverFunc');
 
-      // Confirmação em 2 cliques para substituir o confirm() nativo no celular
       if (!confirmarExclusao) {
         confirmarExclusao = true;
         btn.innerText = `⚠️ Clique novamente para confirmar remoção de ${nome}`;
@@ -464,6 +492,7 @@
       })
       .then(res => res.json())
       .then(resp => {
+        limparCachePWA();
         mostrarToast(resp.mensagem || "Funcionário removido!");
         setTimeout(() => location.reload(), 1500);
       })
@@ -527,6 +556,7 @@
       })
       .then(res => res.json())
       .then(resp => {
+        limparCachePWA();
         mostrarToast(resp.mensagem || "Apontamentos salvos com sucesso!");
         setTimeout(() => location.reload(), 1500);
       })

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Relatórios e Gráficos - Apontamentos</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=MieJGtghkc6iOjLr7viL7KB6-orJ1Y4434f-8iGGoVkH1u3_Nw4FfUrP1QdBRQs_FxvD0iriBiR4KUfnt5uLLGwsMtwxLYih4CGR5sMVlT7uXLWp3qjAH9Oc1j3-9X8ifgNCcDTb-Y6ohsYSdNxlzgoX7Lx4JuOAI6dwgvIuYIGbh0d1mkF6SA5mykkjlz6-7VjBRye62bKlVkIPcgbFg13iTtZ3p1NB1_fyTh16VtHHkBoFk8FSYUEu9ZJib_JmUslx28WmtLEt_lx7shsvEhx31EBOupJlkkEZCdbOr5YC4m-K4b723RPnwC3AB4AV" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     html, body {
       margin: 0;
@@ -17,41 +17,40 @@
       font-family: 'Segoe UI', sans-serif;
       overflow-x: hidden;
     }
-    /* Notificação flutuante (Toast) compatível com PWA Mobile */
-.toast-aviso {
-  position: fixed;
-  bottom: 25px;
-  right: 25px;
-  left: 25px;
-  max-width: 400px;
-  margin: 0 auto;
-  background-color: #1c2541;
-  color: #ffffff;
-  border-left: 5px solid #2ec4b6;
-  border-top: 1px solid #2d3e6b;
-  border-right: 1px solid #2d3e6b;
-  border-bottom: 1px solid #2d3e6b;
-  padding: 15px 20px;
-  border-radius: 10px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
-  z-index: 10000;
-  font-weight: bold;
-  font-size: 0.9rem;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: all 0.3s ease;
-  pointer-events: none;
-}
-.toast-aviso.mostrar {
-  opacity: 1;
-  transform: translateY(0);
-}
-.toast-aviso.erro {
-  border-left-color: #f72585;
-}
+    .toast-aviso {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      left: 25px;
+      max-width: 400px;
+      margin: 0 auto;
+      background-color: #1c2541;
+      color: #ffffff;
+      border-left: 5px solid #2ec4b6;
+      border-top: 1px solid #2d3e6b;
+      border-right: 1px solid #2d3e6b;
+      border-bottom: 1px solid #2d3e6b;
+      padding: 15px 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      z-index: 10000;
+      font-weight: bold;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    .toast-aviso.mostrar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast-aviso.erro {
+      border-left-color: #f72585;
+    }
     .container-fluid {
       padding: 20px;
       max-width: 100% !important;
@@ -111,7 +110,7 @@
           <p class="small m-0 text-white">Consulte presenças, faltas, horas líquidas,<br> absenteísmo e funcionários inativos.</p>
         </div>
         <div class="d-flex gap-2">
-           <a href="reclamacoes.html" class="btn btn-danger btn-sm fw-bold">⚠️ Reclamações de Clientes</a>
+          <a href="reclamacoes.html" class="btn btn-danger btn-sm fw-bold">⚠️ Reclamações de Clientes</a>
           <button type="button" class="btn btn-warning btn-sm fw-bold" onclick="abrirModalCorrecao()">➕ Lançamento Manual / Retroativo</button>
           <a href="index.html" class="btn btn-outline-light btn-sm">⬅ Voltar para Apontamentos</a>
           <button type="button" class="btn btn-outline-secondary btn-sm" onclick="sairSistema()" title="Bloquear Tela">🚪 Sair</button>
@@ -171,7 +170,7 @@
       </div>
     </div>
 
-    <!-- CARDS DE MÉTRICAS (6 CARDS ADAPTADOS AO GRID DO BOOTSTRAP) -->
+    <!-- CARDS DE MÉTRICAS -->
     <div class="row g-3 mb-4">
       <div class="col-md-2 col-sm-4 col-6">
         <div class="stat-card">
@@ -273,9 +272,9 @@
       <h4 class="text-info mb-3">⚙️ Gestão de Apontamento</h4>
       <form id="formModalEdicao" onsubmit="salvarEdicaoModal(event)">
         <div class="mb-3">
-  <label class="form-label fw-bold">Funcionário:</label>
-  <input type="text" id="modalNome" class="form-control" list="listaFuncionarios" required placeholder="Digite ou selecione o funcionário...">
-</div>
+          <label class="form-label fw-bold">Funcionário:</label>
+          <input type="text" id="modalNome" class="form-control" list="listaFuncionarios" required placeholder="Digite ou selecione o funcionário...">
+        </div>
         <div class="mb-3">
           <label class="form-label fw-bold">Data (DD/MM/AAAA):</label>
           <input type="text" id="modalData" class="form-control" required placeholder="Ex: 07/11/2026">
@@ -298,7 +297,6 @@
           </select>
         </div>
         
-        <!-- Campos Dinâmicos de Horário -->
         <div id="blocoHorarios" class="row g-2 mb-3" style="display: none;">
           <div class="col-6">
             <label class="form-label fw-bold" id="labelHoraInicio">Início:</label>
@@ -330,43 +328,73 @@
     let chartFaltosos = null;
     let chartTendencia = null;
 
+    // Cache inteligente com validade de 3 minutos (180.000 ms) para evitar travamento entre abas
+    async function fetchComCache(action, forcarAtualizacao = false) {
+      const chave = `pwa_cache_${action}`;
+      const agora = Date.now();
+      const salvo = localStorage.getItem(chave);
+
+      if (!forcarAtualizacao && salvo) {
+        try {
+          const obj = JSON.parse(salvo);
+          if (agora - obj.timestamp < 180000) {
+            return obj.dados;
+          }
+        } catch (e) {}
+      }
+
+      const res = await fetch(`${API_URL}?action=${action}`);
+      const dados = await res.json();
+      try {
+        localStorage.setItem(chave, JSON.stringify({ timestamp: agora, dados }));
+      } catch (e) {}
+      return dados;
+    }
+
+    function limparCachePWA() {
+      Object.keys(localStorage)
+        .filter(k => k.startsWith('pwa_cache_'))
+        .forEach(k => localStorage.removeItem(k));
+    }
+
     window.onload = function() {
       carregarDadosRelatorio();
     };
+
     function mostrarToast(mensagem, tipo = "sucesso") {
-  const toast = document.getElementById("toastNotificacao");
-  const icone = document.getElementById("toastIcone");
-  const texto = document.getElementById("toastTexto");
+      const toast = document.getElementById("toastNotificacao");
+      const icone = document.getElementById("toastIcone");
+      const texto = document.getElementById("toastTexto");
 
-  texto.innerText = mensagem;
-  
-  if (tipo === "erro") {
-    toast.classList.add("erro");
-    icone.innerText = "⚠️";
-  } else {
-    toast.classList.remove("erro");
-    icone.innerText = "✅";
-  }
+      texto.innerText = mensagem;
+      
+      if (tipo === "erro") {
+        toast.classList.add("erro");
+        icone.innerText = "⚠️";
+      } else {
+        toast.classList.remove("erro");
+        icone.innerText = "✅";
+      }
 
-  toast.classList.add("mostrar");
+      toast.classList.add("mostrar");
 
-  // Desaparece sozinho após 3 segundos
-  setTimeout(() => {
-    toast.classList.remove("mostrar");
-  }, 3000);
-}
+      setTimeout(() => {
+        toast.classList.remove("mostrar");
+      }, 3000);
+    }
+
     function sairSistema() {
-  localStorage.removeItem("usuarioLogado");
-  localStorage.removeItem("perfilUsuario");
-  sessionStorage.removeItem("usuarioLogado");
-  sessionStorage.removeItem("perfilUsuario");
-  window.location.href = "index.html";
-}
+      localStorage.removeItem("usuarioLogado");
+      localStorage.removeItem("perfilUsuario");
+      sessionStorage.removeItem("usuarioLogado");
+      sessionStorage.removeItem("perfilUsuario");
+      window.location.href = "index.html";
+    }
 
-    function carregarDadosRelatorio() {
+    function carregarDadosRelatorio(forcar = false) {
       Promise.all([
-        fetch(`${API_URL}?action=getRelatorio`).then(res => res.json()),
-        fetch(`${API_URL}?action=getInativos`).then(res => res.json())
+        fetchComCache('getRelatorio', forcar),
+        fetchComCache('getInativos', forcar)
       ])
       .then(([dadosRel, dadosInat]) => {
         dadosBrutosGlobal = dadosRel;
@@ -427,40 +455,41 @@
         fetch(`${API_URL}?action=excluir&index=${indexOriginal}`)
           .then(res => res.text())
           .then(() => {
+            limparCachePWA();
             alert("Registo excluído com sucesso!");
-            carregarDadosRelatorio();
+            carregarDadosRelatorio(true);
           })
           .catch(err => alert("Erro ao excluir: " + err.message));
       }
     }
 
-  function abrirModalCorrecao(nomePredefinido = "") {
-  let hoje = new Date();
-  let dia = String(hoje.getDate()).padStart(2, '0');
-  let mes = String(hoje.getMonth() + 1).padStart(2, '0');
-  let ano = hoje.getFullYear();
-  let dataSugerida = `${dia}/${mes}/${ano}`;
+    function abrirModalCorrecao(nomePredefinido = "") {
+      let hoje = new Date();
+      let dia = String(hoje.getDate()).padStart(2, '0');
+      let mes = String(hoje.getMonth() + 1).padStart(2, '0');
+      let ano = hoje.getFullYear();
+      let dataSugerida = `${dia}/${mes}/${ano}`;
 
-  const inputNome = document.getElementById('modalNome');
-  
-  if (nomePredefinido) {
-    inputNome.value = nomePredefinido.trim().toUpperCase();
-    inputNome.readOnly = true; // Bloqueia se veio do clique no gráfico
-  } else {
-    inputNome.value = "";
-    inputNome.readOnly = false; // Permite digitar ou escolher se veio do botão do topo
-  }
+      const inputNome = document.getElementById('modalNome');
+      
+      if (nomePredefinido) {
+        inputNome.value = nomePredefinido.trim().toUpperCase();
+        inputNome.readOnly = true;
+      } else {
+        inputNome.value = "";
+        inputNome.readOnly = false;
+      }
 
-  document.getElementById('modalData').value = dataSugerida;
-  document.getElementById('modalTurno').value = "05h30 às 14h24";
-  document.getElementById('modalOcorrencia').value = "Presente";
-  document.getElementById('modalHoraInicio').value = "";
-  document.getElementById('modalHoraFim').value = "";
-  document.getElementById('modalObs').value = "";
+      document.getElementById('modalData').value = dataSugerida;
+      document.getElementById('modalTurno').value = "05h30 às 14h24";
+      document.getElementById('modalOcorrencia').value = "Presente";
+      document.getElementById('modalHoraInicio').value = "";
+      document.getElementById('modalHoraFim').value = "";
+      document.getElementById('modalObs').value = "";
 
-  verificarOcorrenciaModal();
-  document.getElementById('modalEdicao').style.display = 'flex';
-}
+      verificarOcorrenciaModal();
+      document.getElementById('modalEdicao').style.display = 'flex';
+    }
 
     function verificarOcorrenciaModal() {
       const oc = document.getElementById('modalOcorrencia').value;
@@ -521,9 +550,10 @@
         })
         .then(res => res.text())
         .then(() => {
+          limparCachePWA();
           fecharModal();
           alert("Apontamento salvo com sucesso!");
-          carregarDadosRelatorio();
+          carregarDadosRelatorio(true);
         })
         .catch(err => alert("Erro ao salvar: " + err.message));
       };
@@ -541,7 +571,6 @@
       }
     }
 
-    // FORMATAÇÃO AMIGÁVEL EM HORAS E MINUTOS
     function formatarHorasMinutos(totalMinutos) {
       if (!totalMinutos || totalMinutos <= 0) return "0 hrs";
       const horas = Math.floor(totalMinutos / 60);
@@ -552,10 +581,9 @@
       return `${horas}h ${minutos}m`;
     }
 
-    // MOTOR DE CÁLCULO UNIFICADO E CORRETO
     function calcularMinutosItem(item) {
       const rawOc = item.ocorrencia || item.OCORRENCIA || item.status || "";
-      const oc = rawOc.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const oc = rawOc.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
       
       const rawObs = item.obs || item.OBS || item.observacao || item.Observacao || "";
       const obs = rawObs.toLowerCase();
@@ -602,7 +630,7 @@
         let matchTurno = turnoFiltro === "todos" || (item.turno && item.turno === turnoFiltro);
         
         let rawOcItem = item.ocorrencia || item.OCORRENCIA || item.status || "";
-        let ocItem = rawOcItem.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        let ocItem = rawOcItem.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
         
         let matchOc = true;
         if (ocFiltro === "Presente") {
@@ -636,7 +664,7 @@
         let dataLimpa = formatarDataExibicao(item.data);
         const chaveDia = `${nome}|${dataLimpa}`;
         const rawOc = item.ocorrencia || item.OCORRENCIA || item.status || "";
-        const oc = rawOc.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const oc = rawOc.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
         let calc = calcularMinutosItem(item);
 
@@ -660,7 +688,6 @@
       document.getElementById('cardAbsenteismo').innerText = formatarHorasMinutos(totalMinutosAbsenteismo);
       document.getElementById('cardHoras').innerText = formatarHorasMinutos(totalMinutosTrabalhados);
       
-      // SOMA AUTOMÁTICA DAS HORAS TOTAIS (LÍQUIDAS + ABSENTEÍSMO)
       let totalMinutosPrevistos = totalMinutosTrabalhados + totalMinutosAbsenteismo;
       document.getElementById('cardHorasTotais').innerText = formatarHorasMinutos(totalMinutosPrevistos);
 
@@ -693,7 +720,7 @@
           filtrados.forEach(reg => {
             let badgeClass = "bg-secondary";
             let rawOcLower = reg.ocorrencia || reg.OCORRENCIA || reg.status || "";
-            let ocLower = rawOcLower.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            let ocLower = rawOcLower.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
             
             if (ocLower.includes("presente") && !ocLower.includes("atraso") && !ocLower.includes("saida")) {
               badgeClass = "bg-success";
@@ -744,7 +771,7 @@
         if (funcFiltro && !nome.toUpperCase().includes(funcFiltro)) return;
 
         let rawOcItem = item.ocorrencia || item.OCORRENCIA || item.status || "";
-        let ocItem = rawOcItem.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        let ocItem = rawOcItem.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
         
         let matchOc = true;
         if (ocFiltro === "Presente") {
@@ -771,7 +798,7 @@
         }
 
         const rawOc = item.ocorrencia || item.OCORRENCIA || item.status || "";
-        const oc = rawOc.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const oc = rawOc.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
         let calc = calcularMinutosItem(item);
 
         if (oc.includes("presente")) {
@@ -902,8 +929,8 @@
     }
   </script>
   <div id="toastNotificacao" class="toast-aviso">
-  <span id="toastIcone">✅</span>
-  <span id="toastTexto">Operação realizada!</span>
-</div>
+    <span id="toastIcone">✅</span>
+    <span id="toastTexto">Operação realizada!</span>
+  </div>
 </body>
 </html>
