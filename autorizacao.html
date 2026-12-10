@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solicitação de Autorização - Qualifix</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=mRFA1SyOmVAtrszHaP_sKKjfUSZ_fxmPBKxz_YtLiD6YpqJwCE3_Ud4mUaTg60z8ynfGzv5prrZJmB4ICqzzdjKpGdr32tWz9JvH4rimKvYHl9x6suKPE7-m-O1Z0tnFZpPU_SIeEdNsqlxf7HrMULZrZFH703NLfrfO_Ex_a6jILbyZNnBJYyCE4hAkM4GuAap9InXGElEQ3hf4HNiGAwgtFBv_OgKY_kF9svA5RsB9G-BLoVD28C0scmVHuE3tDDVfgwIs6XQJ-8xAjEOvHaGNLrI5jo_EOSonS4uTfNyrliAVwLNtD4-quay5yTdZP40cw0UxPGE0rurYCYP0Uw" charset="UTF-8"></script><script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=-gHfGb51kucx7P0VkFXyUBLaMBm49LmTsHDmRrvi_yelaSwX4WFV-QVCSxpEm7Fj7dCcvuEbh67rTBsOfLFsQhcyBvzcpLiGx3u_7bE3T6siVP7-zcjSYPH-jEco0kBG-WwLI7fev0QDaEPBiQc3KcpMUZfwrbSrQ3pozjifQLC03uZ3K5YMFzLCFEj4TNK8uC-Ui4AWUU41rGLCnZLXEdO2v9f4d1MQy1SOAUxZrGeAn5o8WSpEtIudG-Oh1MpLt3agD_3aXQwxpe76v-BmcmU7O5mFyWCexh6Ylz_ypuc7nuMN7bOiQjYdbsbGGCixByVmYymeNUqjjLi0wZQKOw" charset="UTF-8"></script><style>
+  <style>
     body {
       background-color: #0b132b;
       color: #ffffff;
@@ -94,14 +94,14 @@
       vertical-align: middle;
     }
     .logo-box {
-      width: 24%;
+      width: 20%;
       text-align: center;
-      padding: 6px !important;
+      padding: 4px !important;
       background-color: #fff;
     }
     .logo-qualifix-img {
-      max-width: 175px;
-      max-height: 118px;
+      max-width: 115px;
+      max-height: 76px;
       width: auto;
       height: auto;
       display: block;
@@ -162,9 +162,12 @@
       print-color-adjust: exact;
     }
 
-    /* --- CONFIGURAÇÃO DE IMPRESSÃO A4 --- */
+    /* --- CONFIGURAÇÃO DE IMPRESSÃO METADE DA FOLHA A4 PAISAGEM --- */
     @media print {
-      @page { size: A4 portrait; margin: 10mm; }
+      @page {
+        size: A4 landscape;
+        margin: 6mm;
+      }
       body {
         background-color: #fff !important;
         padding: 0 !important;
@@ -174,11 +177,55 @@
       .folha-formulario {
         box-shadow: none !important;
         padding: 0 !important;
-        max-width: 100% !important;
+        margin: 0 !important;
+        width: 138mm !important;
+        max-width: 138mm !important;
+        box-sizing: border-box !important;
+      }
+      .tabela-form {
+        font-size: 10.5px !important;
         width: 100% !important;
+      }
+      .tabela-form td, .tabela-form th {
+        padding: 3.5px 5px !important;
+      }
+      .logo-box {
+        width: 19% !important;
+        padding: 3px !important;
+      }
+      .logo-qualifix-img {
+        max-width: 82px !important;
+        max-height: 54px !important;
+      }
+      .titulo-form {
+        font-size: 14px !important;
+        padding: 4px !important;
+      }
+      .chk-item {
+        margin-bottom: 2px !important;
+        gap: 4px !important;
+        font-size: 10px !important;
+      }
+      .chk-item input[type="checkbox"] {
+        width: 12px !important;
+        height: 12px !important;
       }
       .campo-editavel {
         border-bottom: none !important;
+        font-size: 11px !important;
+      }
+      #formNome {
+        font-size: 11.5px !important;
+      }
+      .textarea-motivo {
+        min-height: 58mm !important;
+        height: 58mm !important;
+        font-size: 11px !important;
+        resize: none !important;
+      }
+      .faixa-cinza {
+        padding: 2px !important;
+        font-size: 10.5px !important;
       }
     }
   </style>
@@ -232,12 +279,12 @@
         <td colspan="2" class="titulo-form">Solicitação de Autorização</td>
       </tr>
       <tr>
-        <td style="width: 38%; border-bottom: none;">
+        <td style="width: 40%; border-bottom: none;">
           <label class="chk-item">
             <input type="checkbox" id="chkAntecipacao"> Antecipação de Horário de Saída
           </label>
         </td>
-        <td style="width: 38%; border-bottom: none;">
+        <td style="width: 40%; border-bottom: none;">
           <label class="chk-item">
             <input type="checkbox" id="chkSaidaDurante"> Saída durante jornada de trabalho
           </label>
@@ -366,6 +413,15 @@
     let listaApontamentos = [];
     let ocorrenciasDoColaborador = [];
     let indiceAtivoAuto = -1;
+    const mapaCheckboxesTipo = [
+      { id: 'chkAntecipacao', texto: 'Antecipação de Horário de Saída' },
+      { id: 'chkSaidaDurante', texto: 'Saída durante jornada de trabalho' },
+      { id: 'chkAtraso', texto: 'Atraso no Horário de Entrada' },
+      { id: 'chkAlteracao', texto: 'Alteração na jornada de trabalho' },
+      { id: 'chkHoraExcedente', texto: 'Hora excedente de trabalho' },
+      { id: 'chkOutros', texto: 'Outros' },
+      { id: 'chkFolga', texto: 'Folga ou Compensação' }
+    ];
 
     window.onload = function() {
       const hoje = new Date();
@@ -382,15 +438,7 @@
         }
       });
 
-      const mapaCheckboxesTipo = [
-        { id: 'chkAntecipacao', texto: 'Antecipação de Horário de Saída' },
-        { id: 'chkSaidaDurante', texto: 'Saída durante jornada de trabalho' },
-        { id: 'chkAtraso', texto: 'Atraso no Horário de Entrada' },
-        { id: 'chkAlteracao', texto: 'Alteração na jornada de trabalho' },
-        { id: 'chkHoraExcedente', texto: 'Hora excedente de trabalho' },
-        { id: 'chkOutros', texto: 'Outros' },
-        { id: 'chkFolga', texto: 'Folga ou Compensação' }
-      ];
+
 
       function atualizarTituloTipoMarcado() {
         const labelEl = document.getElementById('labelTipoSolicitacao');
@@ -601,7 +649,7 @@
         document.getElementById('formMotivo').value = motivoLimpo;
       } else {
         document.getElementById('formTempoDecorrido').value = '';
-        document.getElementById('formTotalHoras').value = oc.includes('falta') ? '07:00' : '';
+        document.getElementById('formTotalHoras').value = oc.includes('falta') ? '07:54' : '';
         document.getElementById('formMotivo').value = obs;
       }
     }
