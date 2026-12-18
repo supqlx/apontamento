@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solicitação de Autorização - Qualifix (2 por A4 Retrato)</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=lt62ShtlWRiB7JE-6jKLZif_HYuz1uzqo9yBnPh2PSS93TJMSZfqsIxTe9Z59OWYvyxTypIzR7H-XNRYLSr3hBzMmc0BedQ03GTFESPWX-q5JbcRmsW80aYWCcj8Qbr2ILaZiYzPJHjZaQCsAEbouEKckdfN4a3D0ttNFcTi7KbfUAGVKzpJlRXAtiaQcN_1072DQMueG4bBpi24a8nTgD1CUSUIv4UQQAaBkuWUS5lzYa2gTlK37fm06BCfOhg_GEhwClMrjffwxj52KuDp07r9lXxyvZ8CGU11RRq25J5hYEvfZ7SC1oCd5Km3udX0lKx5_bIU4fHSLB98fxlEQw" charset="UTF-8"></script><style>
+  <style>
     body {
       background-color: #0b132b;
       color: #ffffff;
@@ -281,7 +281,7 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <div>
         <h4 class="text-info m-0">📄 Solicitação de Autorização — 2 Formulários por A4 Retrato</h4>
-        <small class="text-white">Layout redimensionado para ocupar melhor a altura e largura da folha A4 em retrato com 2 vias.</small>
+        <small class="text-white">Escolha qual via receberá o autopreenchimento: 1ª via fica preenchida e a 2ª permanece em branco até você selecionar outro nome.</small>
       </div>
       <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-warning btn-sm fw-bold" onclick="imprimirEmBranco()">📝 Imprimir em Branco</button>
@@ -292,7 +292,15 @@
     </div>
 
     <div class="row g-3">
-      <div class="col-md-5">
+      <div class="col-md-2">
+        <label class="ctrl-label">Via Alvo:</label>
+        <select id="selectViaAlvo" class="form-select" onchange="aoTrocarViaAlvo()">
+          <option value="1" selected>1ª Via (Topo)</option>
+          <option value="2">2ª Via (Baixo)</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
         <label class="ctrl-label">1. Funcionário (Autopreencher):</label>
         <div class="autocomplete-wrapper">
           <input type="text" id="selectColaborador" class="form-control" autocomplete="off" placeholder="Digite o nome do funcionário..." oninput="filtrarAutocompleteFunc()" onfocus="filtrarAutocompleteFunc()" onkeydown="navegarAutocompleteFunc(event)">
@@ -300,7 +308,7 @@
         </div>
       </div>
 
-      <div class="col-md-5">
+      <div class="col-md-4">
         <label class="ctrl-label">2. Puxar Ocorrência Lançada (Opcional):</label>
         <select id="selectOcorrencia" class="form-select" onchange="preencherComOcorrencia()">
           <option value="">-- Preenchimento Manual / Novo --</option>
@@ -308,7 +316,7 @@
       </div>
 
       <div class="col-md-2 d-flex align-items-end">
-        <button type="button" class="btn btn-secondary btn-sm w-100 py-2" onclick="limparFormulario()">🔄 Limpar</button>
+        <button type="button" class="btn btn-secondary btn-sm w-100 py-2" onclick="limparFormulario()">🔄 Limpar Via</button>
       </div>
     </div>
   </div>
@@ -327,47 +335,47 @@
         <tr>
           <td style="width: 39%; border-bottom: none;">
             <label class="chk-item">
-              <input type="checkbox" id="chkAntecipacao"> Antecipação de Horário de Saída
+              <input type="checkbox" id="chkAntecipacao_1"> Antecipação de Horário de Saída
             </label>
           </td>
           <td style="width: 39%; border-bottom: none;">
             <label class="chk-item">
-              <input type="checkbox" id="chkSaidaDurante"> Saída durante jornada de trabalho
+              <input type="checkbox" id="chkSaidaDurante_1"> Saída durante jornada de trabalho
             </label>
           </td>
         </tr>
         <tr>
           <td style="border-top: none; border-bottom: none;">
             <label class="chk-item">
-              <input type="checkbox" id="chkAtraso"> Atraso no Horário de Entrada
+              <input type="checkbox" id="chkAtraso_1"> Atraso no Horário de Entrada
             </label>
           </td>
           <td style="border-top: none; border-bottom: none;">
             <label class="chk-item">
-              <input type="checkbox" id="chkAlteracao"> Alteração na jornada de trabalho
+              <input type="checkbox" id="chkAlteracao_1"> Alteração na jornada de trabalho
             </label>
           </td>
         </tr>
         <tr>
           <td style="border-top: none; border-bottom: none;">
             <label class="chk-item">
-              <input type="checkbox" id="chkHoraExcedente"> Hora excedente de trabalho
+              <input type="checkbox" id="chkHoraExcedente_1"> Hora excedente de trabalho
             </label>
           </td>
           <td style="border-top: none; border-bottom: none;">
             <label class="chk-item">
-              <input type="checkbox" id="chkOutros"> Outros (especificar):
+              <input type="checkbox" id="chkOutros_1"> Outros (especificar):
             </label>
           </td>
         </tr>
         <tr>
           <td style="border-top: none;">
             <label class="chk-item">
-              <input type="checkbox" id="chkFolga"> Folga ou Compensação
+              <input type="checkbox" id="chkFolga_1"> Folga ou Compensação
             </label>
           </td>
           <td style="border-top: none;">
-            <input type="text" id="txtOutros" class="campo-editavel" placeholder="__________________________________">
+            <input type="text" id="txtOutros_1" class="campo-editavel" placeholder="__________________________________">
           </td>
         </tr>
 
@@ -376,11 +384,11 @@
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px;">
               <div style="flex: 1; display: flex; align-items: center; gap: 6px;">
                 <span style="white-space: nowrap;">Nome Colaborador:</span>
-                <input type="text" id="formNome" class="campo-editavel" oninput="sincronizarNomeNoTopo()">
+                <input type="text" id="formNome_1" class="campo-editavel" oninput="sincronizarNomeNoTopo(1)">
               </div>
               <div style="width: 175px; display: flex; align-items: center; gap: 6px;">
                 <span>Setor:</span>
-                <input type="text" id="formSetor" class="campo-editavel" value="Plástico">
+                <input type="text" id="formSetor_1" class="campo-editavel" value="Plástico">
               </div>
             </div>
           </td>
@@ -389,22 +397,22 @@
         <tr>
           <td style="text-align: center;">
             <div style="margin-bottom: 2px;">Data evento:</div>
-            <input type="text" id="formData" class="campo-editavel text-center" placeholder="____/____/________">
+            <input type="text" id="formData_1" class="campo-editavel text-center" placeholder="____/____/________">
           </td>
           <td style="text-align: center;">
-            <div id="labelTipoSolicitacao" style="margin-bottom: 2px; font-weight: bold; min-height: 13px;">Tempo decorrido</div>
-            <input type="text" id="formTempoDecorrido" class="campo-editavel text-center" placeholder="Ex: 12:00 às 14:00" oninput="calcularHorasAutomatico()">
+            <div id="labelTipoSolicitacao_1" style="margin-bottom: 2px; font-weight: bold; min-height: 13px;">Tempo decorrido</div>
+            <input type="text" id="formTempoDecorrido_1" class="campo-editavel text-center" placeholder="Ex: 12:00 às 14:00" oninput="calcularHorasAutomatico(1)">
           </td>
           <td style="text-align: center;">
             <div style="margin-bottom: 2px;">Total de Horas</div>
-            <input type="text" id="formTotalHoras" class="campo-editavel text-center" placeholder="Ex: 02:00">
+            <input type="text" id="formTotalHoras_1" class="campo-editavel text-center" placeholder="Ex: 02:00">
           </td>
         </tr>
 
         <tr>
           <td colspan="3" style="vertical-align: top;">
             <div>MOTIVO:</div>
-            <textarea id="formMotivo" class="textarea-motivo" placeholder="Descreva o motivo ou justificativa..."></textarea>
+            <textarea id="formMotivo_1" class="textarea-motivo" placeholder="Descreva o motivo ou justificativa..."></textarea>
           </td>
         </tr>
 
@@ -415,13 +423,13 @@
           <td colspan="3" style="padding: 4px 12px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <label class="chk-item m-0">
-                <input type="checkbox" id="chkCredito"> A Crédito / pagar HE
+                <input type="checkbox" id="chkCredito_1"> A Crédito / pagar HE
               </label>
               <label class="chk-item m-0">
-                <input type="checkbox" id="chkDebito"> A Débito / descontar BH
+                <input type="checkbox" id="chkDebito_1"> A Débito / descontar BH
               </label>
               <label class="chk-item m-0">
-                <input type="checkbox" id="chkAbonado"> Justificado / Abonado
+                <input type="checkbox" id="chkAbonado_1"> Justificado / Abonado
               </label>
             </div>
           </td>
@@ -443,7 +451,7 @@
 
     <div class="linha-corte"></div>
 
-    <!-- FORMULÁRIO 2 (INFERIOR - ESPELHADO EM TEMPO REAL) -->
+    <!-- FORMULÁRIO 2 (INFERIOR - INDEPENDENTE) -->
     <div class="via-bloco">
       <table class="tabela-form">
         <tr>
@@ -504,7 +512,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px;">
               <div style="flex: 1; display: flex; align-items: center; gap: 6px;">
                 <span style="white-space: nowrap;">Nome Colaborador:</span>
-                <input type="text" id="formNome_2" class="campo-editavel">
+                <input type="text" id="formNome_2" class="campo-editavel" oninput="sincronizarNomeNoTopo(2)">
               </div>
               <div style="width: 175px; display: flex; align-items: center; gap: 6px;">
                 <span>Setor:</span>
@@ -521,7 +529,7 @@
           </td>
           <td style="text-align: center;">
             <div id="labelTipoSolicitacao_2" style="margin-bottom: 2px; font-weight: bold; min-height: 13px;">Tempo decorrido</div>
-            <input type="text" id="formTempoDecorrido_2" class="campo-editavel text-center" placeholder="Ex: 12:00 às 14:00">
+            <input type="text" id="formTempoDecorrido_2" class="campo-editavel text-center" placeholder="Ex: 12:00 às 14:00" oninput="calcularHorasAutomatico(2)">
           </td>
           <td style="text-align: center;">
             <div style="margin-bottom: 2px;">Total de Horas</div>
@@ -571,387 +579,245 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyt0-k9jkWcIHe4nQcgjyWe_PADniW1q1SLLB3gdPbHKcXIjllPyZVpRl7C-mQ1cp32_w/exec";
-    let listaFuncionarios = [];
-    let nomesUnicos = [];
-    let listaApontamentos = [];
-    let ocorrenciasDoColaborador = [];
-    let indiceAtivoAuto = -1;
-    let snapshotBranco = null;
+    const API_URL = localStorage.getItem("QUALIFIX_API_URL") || "";
+    let colaboradoresCache = [];
+    let ocorrenciasCache = [];
+    let indiceAutocompleteFunc = -1;
 
-    const mapaCheckboxesTipo = [
-      { id: 'chkAntecipacao', texto: 'Antecipação de Horário de Saída' },
-      { id: 'chkSaidaDurante', texto: 'Saída durante jornada de trabalho' },
-      { id: 'chkAtraso', texto: 'Atraso no Horário de Entrada' },
-      { id: 'chkAlteracao', texto: 'Alteração na jornada de trabalho' },
-      { id: 'chkHoraExcedente', texto: 'Hora excedente de trabalho' },
-      { id: 'chkOutros', texto: 'Outros' },
-      { id: 'chkFolga', texto: 'Folga ou Compensação' }
+    const CAMPOS_CHECKBOX = [
+      "chkAntecipacao", "chkSaidaDurante", "chkAtraso", "chkAlteracao",
+      "chkHoraExcedente", "chkOutros", "chkFolga",
+      "chkCredito", "chkDebito", "chkAbonado"
     ];
 
-    const camposTextoEspelho = ['formNome', 'formSetor', 'formData', 'formTempoDecorrido', 'formTotalHoras', 'formMotivo', 'txtOutros'];
-    const checksEspelho = [
-      'chkAntecipacao', 'chkSaidaDurante', 'chkAtraso', 'chkAlteracao',
-      'chkHoraExcedente', 'chkOutros', 'chkFolga',
-      'chkCredito', 'chkDebito', 'chkAbonado'
+    const CAMPOS_TEXTO = [
+      "txtOutros", "formNome", "formSetor", "formData",
+      "formTempoDecorrido", "formTotalHoras", "formMotivo"
     ];
 
-    function espelharParaSegundoFormulario() {
-      camposTextoEspelho.forEach(id => {
-        const srcEl = document.getElementById(id);
-        const dstEl = document.getElementById(id + '_2');
-        if (srcEl && dstEl) dstEl.value = srcEl.value;
-      });
-      checksEspelho.forEach(id => {
-        const srcEl = document.getElementById(id);
-        const dstEl = document.getElementById(id + '_2');
-        if (srcEl && dstEl) dstEl.checked = srcEl.checked;
-      });
-      const lbl1 = document.getElementById('labelTipoSolicitacao');
-      const lbl2 = document.getElementById('labelTipoSolicitacao_2');
-      if (lbl1 && lbl2) lbl2.innerText = lbl1.innerText;
+    function obterViaAlvo() {
+      const sel = document.getElementById("selectViaAlvo");
+      return (sel && sel.value === "2") ? "2" : "1";
     }
 
-    function atualizarTituloTipoMarcado() {
-      const labelEl = document.getElementById('labelTipoSolicitacao');
-      const marcado = mapaCheckboxesTipo.find(m => document.getElementById(m.id)?.checked);
-      if (!marcado) {
-        labelEl.innerText = 'Tempo decorrido';
-        espelharParaSegundoFormulario();
-        return;
-      }
-      if (marcado.id === 'chkOutros') {
-        const esp = document.getElementById('txtOutros').value.trim();
-        labelEl.innerText = esp ? `Outros: ${esp}` : 'Outros';
-      } else {
-        labelEl.innerText = marcado.texto;
-      }
-      espelharParaSegundoFormulario();
+    function aoTrocarViaAlvo() {
+      const via = obterViaAlvo();
+      const nomeAtual = document.getElementById("formNome_" + via)?.value || "";
+      document.getElementById("selectColaborador").value = nomeAtual;
     }
 
-    window.onload = function() {
-      const hoje = new Date();
-      const d = String(hoje.getDate()).padStart(2, '0');
-      const m = String(hoje.getMonth() + 1).padStart(2, '0');
-      const a = hoje.getFullYear();
-      document.getElementById('formData').value = `${d}/${m}/${a}`;
+    function sincronizarNomeNoTopo(via) {
+      if (String(via) === obterViaAlvo()) {
+        document.getElementById("selectColaborador").value = document.getElementById("formNome_" + via).value;
+      }
+    }
 
-      carregarDados();
-
-      document.addEventListener('click', function(e) {
-        if (!e.target.closest('.autocomplete-wrapper')) {
-          document.getElementById('listaAutocompleteFunc').style.display = 'none';
-        }
+    function limparVia(via) {
+      CAMPOS_CHECKBOX.forEach(id => {
+        const el = document.getElementById(`${id}_${via}`);
+        if (el) el.checked = false;
       });
-
-      mapaCheckboxesTipo.forEach(item => {
-        const el = document.getElementById(item.id);
-        if (el) {
-          el.addEventListener('change', function() {
-            if (this.checked) {
-              mapaCheckboxesTipo.forEach(outro => {
-                if (outro.id !== item.id) {
-                  document.getElementById(outro.id).checked = false;
-                }
-              });
-            }
-            atualizarTituloTipoMarcado();
-          });
-        }
+      CAMPOS_TEXTO.forEach(id => {
+        const el = document.getElementById(`${id}_${via}`);
+        if (el) el.value = (id === "formSetor") ? "Plástico" : "";
       });
+      const lbl = document.getElementById(`labelTipoSolicitacao_${via}`);
+      if (lbl) lbl.textContent = "Tempo decorrido";
+    }
 
-      camposTextoEspelho.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('input', espelharParaSegundoFormulario);
-      });
-      ['chkCredito', 'chkDebito', 'chkAbonado'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', espelharParaSegundoFormulario);
-      });
+    function limparFormulario() {
+      const via = obterViaAlvo();
+      limparVia(via);
+      document.getElementById("selectColaborador").value = "";
+      document.getElementById("selectOcorrencia").value = "";
+    }
 
-      const txtOutrosEl = document.getElementById('txtOutros');
-      if (txtOutrosEl) {
-        txtOutrosEl.addEventListener('input', function() {
-          if (document.getElementById('chkOutros').checked) {
-            atualizarTituloTipoMarcado();
-          } else {
-            espelharParaSegundoFormulario();
-          }
+    function capturarEstadoVias() {
+      const estado = { "1": { checks: {}, textos: {}, label: "" }, "2": { checks: {}, textos: {}, label: "" } };
+      ["1", "2"].forEach(via => {
+        CAMPOS_CHECKBOX.forEach(id => {
+          estado[via].checks[id] = !!document.getElementById(`${id}_${via}`)?.checked;
         });
-      }
+        CAMPOS_TEXTO.forEach(id => {
+          estado[via].textos[id] = document.getElementById(`${id}_${via}`)?.value ?? "";
+        });
+        estado[via].label = document.getElementById(`labelTipoSolicitacao_${via}`)?.textContent ?? "Tempo decorrido";
+      });
+      return estado;
+    }
 
-      const selectOcEl = document.getElementById('selectOcorrencia');
-      if (selectOcEl) {
-        selectOcEl.addEventListener('change', atualizarTituloTipoMarcado);
-      }
-
-      atualizarTituloTipoMarcado();
-    };
+    function restaurarEstadoVias(estado) {
+      ["1", "2"].forEach(via => {
+        CAMPOS_CHECKBOX.forEach(id => {
+          const el = document.getElementById(`${id}_${via}`);
+          if (el) el.checked = !!estado[via].checks[id];
+        });
+        CAMPOS_TEXTO.forEach(id => {
+          const el = document.getElementById(`${id}_${via}`);
+          if (el) el.value = estado[via].textos[id];
+        });
+        const lbl = document.getElementById(`labelTipoSolicitacao_${via}`);
+        if (lbl) lbl.textContent = estado[via].label;
+      });
+    }
 
     function imprimirEmBranco() {
-      snapshotBranco = {
-        nome: document.getElementById('formNome').value,
-        setor: document.getElementById('formSetor').value,
-        data: document.getElementById('formData').value,
-        tempo: document.getElementById('formTempoDecorrido').value,
-        total: document.getElementById('formTotalHoras').value,
-        motivo: document.getElementById('formMotivo').value,
-        outros: document.getElementById('txtOutros').value,
-        placeholders: Array.from(document.querySelectorAll('input[placeholder], textarea[placeholder]')).map(el => ({
-          el,
-          ph: el.getAttribute('placeholder')
-        })),
-        tipos: mapaCheckboxesTipo.map(m => document.getElementById(m.id).checked),
-        comps: ['chkCredito', 'chkDebito', 'chkAbonado'].map(id => document.getElementById(id).checked)
+      const estadoAnterior = capturarEstadoVias();
+      limparVia("1");
+      limparVia("2");
+
+      const restaurar = () => {
+        restaurarEstadoVias(estadoAnterior);
+        window.removeEventListener("afterprint", restaurar);
       };
-
-      document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
-        el.setAttribute('placeholder', '');
-      });
-
-      document.getElementById('formNome').value = '';
-      document.getElementById('formSetor').value = '';
-      document.getElementById('formData').value = '';
-      document.getElementById('formTempoDecorrido').value = '';
-      document.getElementById('formTotalHoras').value = '';
-      document.getElementById('formMotivo').value = '';
-      document.getElementById('txtOutros').value = '';
-      desmarcarCheckboxesTipo();
-      ['chkCredito', 'chkDebito', 'chkAbonado'].forEach(id => {
-        document.getElementById(id).checked = false;
-      });
-      document.getElementById('labelTipoSolicitacao').innerText = 'Tempo decorrido';
-      espelharParaSegundoFormulario();
-
+      window.addEventListener("afterprint", restaurar);
       window.print();
-
-      setTimeout(() => {
-        if (!snapshotBranco) return;
-        snapshotBranco.placeholders.forEach(item => {
-          item.el.setAttribute('placeholder', item.ph);
-        });
-        document.getElementById('formNome').value = snapshotBranco.nome;
-        document.getElementById('formSetor').value = snapshotBranco.setor;
-        document.getElementById('formData').value = snapshotBranco.data;
-        document.getElementById('formTempoDecorrido').value = snapshotBranco.tempo;
-        document.getElementById('formTotalHoras').value = snapshotBranco.total;
-        document.getElementById('formMotivo').value = snapshotBranco.motivo;
-        document.getElementById('txtOutros').value = snapshotBranco.outros;
-        mapaCheckboxesTipo.forEach((m, idx) => {
-          document.getElementById(m.id).checked = Boolean(snapshotBranco.tipos[idx]);
-        });
-        ['chkCredito', 'chkDebito', 'chkAbonado'].forEach((id, idx) => {
-          document.getElementById(id).checked = Boolean(snapshotBranco.comps[idx]);
-        });
-        atualizarTituloTipoMarcado();
-        snapshotBranco = null;
-      }, 450);
+      setTimeout(restaurar, 1200);
     }
 
-    function carregarDados() {
-      Promise.all([
-        fetch(`${API_URL}?action=getFuncionarios`).then(res => res.json()).catch(() => []),
-        fetch(`${API_URL}?action=getRelatorio`).then(res => res.json()).catch(() => [])
-      ]).then(([funcs, aponts]) => {
-        listaFuncionarios = funcs;
-        listaApontamentos = aponts;
+    function calcularHorasAutomatico(via) {
+      const v = via || obterViaAlvo();
+      const inputTempo = document.getElementById("formTempoDecorrido_" + v);
+      const inputTotal = document.getElementById("formTotalHoras_" + v);
+      if (!inputTempo || !inputTotal) return;
 
-        const nomesFuncs = funcs.map(f => (f.nome || '').trim().toUpperCase());
-        const nomesAponts = aponts.map(a => (a.nome || '').trim().toUpperCase());
-        nomesUnicos = [...new Set([...nomesFuncs, ...nomesAponts])].filter(Boolean).sort();
-      });
+      const match = inputTempo.value.match(/(\d{1,2})[:h](\d{2}).*?(\d{1,2})[:h](\d{2})/i);
+      if (!match) return;
+
+      const minInicio = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+      let minFim = parseInt(match[3], 10) * 60 + parseInt(match[4], 10);
+      if (minFim < minInicio) minFim += 24 * 60;
+
+      const diff = minFim - minInicio;
+      const h = String(Math.floor(diff / 60)).padStart(2, "0");
+      const m = String(diff % 60).padStart(2, "0");
+      inputTotal.value = `${h}:${m}`;
     }
 
-    function filtrarAutocompleteFunc() {
-      const input = document.getElementById('selectColaborador');
-      const listaEl = document.getElementById('listaAutocompleteFunc');
-      const termo = input.value.trim().toUpperCase();
-      indiceAtivoAuto = -1;
+    function aplicarTipoOcorrenciaNaVia(via, tipoTexto) {
+      const t = (tipoTexto || "").toLowerCase();
+      document.getElementById("chkAntecipacao_" + via).checked = t.includes("antecip");
+      document.getElementById("chkSaidaDurante_" + via).checked = t.includes("saída") || t.includes("saida");
+      document.getElementById("chkAtraso_" + via).checked = t.includes("atraso");
+      document.getElementById("chkAlteracao_" + via).checked = t.includes("altera");
+      document.getElementById("chkHoraExcedente_" + via).checked = t.includes("exced") || t.includes("extra");
+      document.getElementById("chkFolga_" + via).checked = t.includes("folga") || t.includes("compensa");
 
-      document.getElementById('formNome').value = termo;
-      espelharParaSegundoFormulario();
-
-      const filtrados = termo
-        ? nomesUnicos.filter(n => n.includes(termo))
-        : nomesUnicos;
-
-      if (filtrados.length === 0) {
-        listaEl.style.display = 'none';
-        return;
-      }
-
-      listaEl.innerHTML = '';
-      filtrados.forEach(nome => {
-        const div = document.createElement('div');
-        div.className = 'autocomplete-item';
-        div.innerText = nome;
-        div.onclick = function() {
-          selecionarFuncionarioLista(nome);
-        };
-        listaEl.appendChild(div);
-      });
-
-      listaEl.style.display = 'block';
-
-      if (nomesUnicos.includes(termo)) {
-        aoSelecionarColaborador(termo);
-      }
+      const lbl = document.getElementById("labelTipoSolicitacao_" + via);
+      if (lbl) lbl.textContent = tipoTexto || "Tempo decorrido";
     }
 
-    function navegarAutocompleteFunc(e) {
-      const listaEl = document.getElementById('listaAutocompleteFunc');
-      const itens = listaEl.querySelectorAll('.autocomplete-item');
-      if (listaEl.style.display === 'none' || itens.length === 0) return;
+    function selecionarColaborador(nome) {
+      const via = obterViaAlvo();
+      const inputTop = document.getElementById("selectColaborador");
+      inputTop.value = nome;
+      document.getElementById("formNome_" + via).value = nome;
+      fecharAutocompleteFunc();
 
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        indiceAtivoAuto = (indiceAtivoAuto + 1) % itens.length;
-        atualizarDestaqueAuto(itens);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        indiceAtivoAuto = (indiceAtivoAuto - 1 + itens.length) % itens.length;
-        atualizarDestaqueAuto(itens);
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        const escolhido = indiceAtivoAuto >= 0 ? itens[indiceAtivoAuto].innerText : itens[0].innerText;
-        selecionarFuncionarioLista(escolhido);
-      } else if (e.key === 'Escape') {
-        listaEl.style.display = 'none';
-      }
-    }
-
-    function atualizarDestaqueAuto(itens) {
-      itens.forEach((el, idx) => {
-        el.classList.toggle('ativo', idx === indiceAtivoAuto);
-        if (idx === indiceAtivoAuto) el.scrollIntoView({ block: 'nearest' });
-      });
-    }
-
-    function selecionarFuncionarioLista(nome) {
-      document.getElementById('selectColaborador').value = nome;
-      document.getElementById('listaAutocompleteFunc').style.display = 'none';
-      aoSelecionarColaborador(nome);
-    }
-
-    function sincronizarNomeNoTopo() {
-      const nome = document.getElementById('formNome').value.toUpperCase();
-      document.getElementById('selectColaborador').value = nome;
-      espelharParaSegundoFormulario();
-    }
-
-    function formatarDataExibicao(dataStr) {
-      if (!dataStr) return '';
-      if (dataStr.includes('T')) {
-        const p = dataStr.split('T')[0].split('-');
-        if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
-      }
-      return dataStr;
-    }
-
-    function aoSelecionarColaborador(nomeParam) {
-      const nomeDigitado = (nomeParam || document.getElementById('selectColaborador').value).trim().toUpperCase();
-      document.getElementById('formNome').value = nomeDigitado;
-      espelharParaSegundoFormulario();
-
-      const selectOc = document.getElementById('selectOcorrencia');
-      selectOc.innerHTML = '<option value="">-- Preenchimento Manual / Novo --</option>';
-
-      ocorrenciasDoColaborador = listaApontamentos.filter(item => {
-        const matchNome = item.nome && item.nome.trim().toUpperCase() === nomeDigitado;
-        const oc = (item.ocorrencia || '').toLowerCase();
-        return matchNome && (oc.includes('atraso') || oc.includes('saída') || oc.includes('saida') || oc.includes('falta'));
-      }).reverse();
-
-      ocorrenciasDoColaborador.forEach((item, idx) => {
-        const dataFmt = formatarDataExibicao(item.data);
-        const opt = document.createElement('option');
-        opt.value = idx;
-        opt.innerText = `${dataFmt} - ${item.ocorrencia} ${item.obs ? '(' + item.obs + ')' : ''}`;
-        selectOc.appendChild(opt);
-      });
-
-      if (ocorrenciasDoColaborador.length > 0) {
-        selectOc.value = "0";
-        preencherComOcorrencia();
+      const colab = colaboradoresCache.find(c => (c.nome || c) === nome);
+      if (colab && colab.setor) {
+        document.getElementById("formSetor_" + via).value = colab.setor;
       }
     }
 
     function preencherComOcorrencia() {
-      const idx = document.getElementById('selectOcorrencia').value;
-      desmarcarCheckboxesTipo();
-      atualizarTituloTipoMarcado();
-
+      const idx = document.getElementById("selectOcorrencia").value;
       if (idx === "") return;
+      const oc = ocorrenciasCache[Number(idx)];
+      if (!oc) return;
 
-      const reg = ocorrenciasDoColaborador[parseInt(idx)];
-      if (!reg) return;
-
-      document.getElementById('formData').value = formatarDataExibicao(reg.data);
-
-      const oc = (reg.ocorrencia || '').toLowerCase();
-      if (oc.includes('saída') || oc.includes('saida')) {
-        document.getElementById('chkAntecipacao').checked = true;
-      } else if (oc.includes('atraso')) {
-        document.getElementById('chkAtraso').checked = true;
-      } else if (oc.includes('falta')) {
-        document.getElementById('chkFolga').checked = true;
+      const via = obterViaAlvo();
+      if (oc.nome) {
+        document.getElementById("formNome_" + via).value = oc.nome;
+        document.getElementById("selectColaborador").value = oc.nome;
       }
-
-      atualizarTituloTipoMarcado();
-
-      const obs = reg.obs || '';
-      const matchHoras = obs.match(/(\d{2}:\d{2})\s*(?:às|as|-)\s*(\d{2}:\d{2})/i);
-
-      if (matchHoras) {
-        document.getElementById('formTempoDecorrido').value = `${matchHoras[1]} às ${matchHoras[2]}`;
-        calcularHorasAutomatico();
-        const motivoLimpo = obs.replace(matchHoras[0], '').replace(/^[\s\-:]+|[\s\-:]+$/g, '');
-        document.getElementById('formMotivo').value = motivoLimpo;
-      } else {
-        document.getElementById('formTempoDecorrido').value = '';
-        document.getElementById('formTotalHoras').value = oc.includes('falta') ? '07:00' : '';
-        document.getElementById('formMotivo').value = obs;
+      if (oc.setor) document.getElementById("formSetor_" + via).value = oc.setor;
+      if (oc.data) document.getElementById("formData_" + via).value = oc.data;
+      if (oc.tempo) {
+        document.getElementById("formTempoDecorrido_" + via).value = oc.tempo;
+        calcularHorasAutomatico(via);
       }
-
-      espelharParaSegundoFormulario();
+      if (oc.totalHoras) document.getElementById("formTotalHoras_" + via).value = oc.totalHoras;
+      if (oc.motivo) document.getElementById("formMotivo_" + via).value = oc.motivo;
+      aplicarTipoOcorrenciaNaVia(via, oc.tipo || "");
     }
 
-    function calcularHorasAutomatico() {
-      const texto = document.getElementById('formTempoDecorrido').value;
-      const match = texto.match(/(\d{2}):(\d{2}).*?(\d{2}):(\d{2})/);
-      if (match) {
-        const min1 = parseInt(match[1]) * 60 + parseInt(match[2]);
-        const min2 = parseInt(match[3]) * 60 + parseInt(match[4]);
-        const diff = Math.abs(min2 - min1);
-        const h = String(Math.floor(diff / 60)).padStart(2, '0');
-        const m = String(diff % 60).padStart(2, '0');
-        document.getElementById('formTotalHoras').value = `${h}:${m}`;
-      }
-      espelharParaSegundoFormulario();
-    }
+    function filtrarAutocompleteFunc() {
+      const input = document.getElementById("selectColaborador");
+      const lista = document.getElementById("listaAutocompleteFunc");
+      const termo = (input.value || "").trim().toLowerCase();
 
-    function desmarcarCheckboxesTipo() {
-      ['chkAntecipacao', 'chkSaidaDurante', 'chkAtraso', 'chkAlteracao', 'chkHoraExcedente', 'chkOutros', 'chkFolga'].forEach(id => {
-        document.getElementById(id).checked = false;
+      const matches = colaboradoresCache.filter(c => {
+        const nome = (typeof c === "string" ? c : c.nome || "").toLowerCase();
+        return !termo || nome.includes(termo);
       });
+
+      indiceAutocompleteFunc = -1;
+      if (!matches.length) {
+        lista.style.display = "none";
+        return;
+      }
+
+      lista.innerHTML = matches.map((c, i) => {
+        const nome = typeof c === "string" ? c : c.nome;
+        return `<div class="autocomplete-item" data-idx="${i}" onclick="selecionarColaborador('${nome.replace(/'/g, "\\'")}')">${nome}</div>`;
+      }).join("");
+      lista.style.display = "block";
     }
 
-    function limparFormulario() {
-      document.getElementById('selectColaborador').value = '';
-      document.getElementById('listaAutocompleteFunc').style.display = 'none';
-      document.getElementById('selectOcorrencia').innerHTML = '<option value="">-- Preenchimento Manual / Novo --</option>';
-      document.getElementById('formNome').value = '';
-      document.getElementById('formSetor').value = 'Plástico';
-      document.getElementById('formTempoDecorrido').value = '';
-      document.getElementById('formTotalHoras').value = '';
-      document.getElementById('formMotivo').value = '';
-      document.getElementById('txtOutros').value = '';
-      desmarcarCheckboxesTipo();
-      ['chkCredito', 'chkDebito', 'chkAbonado'].forEach(id => {
-        document.getElementById(id).checked = false;
-      });
-      atualizarTituloTipoMarcado();
+    function navegarAutocompleteFunc(e) {
+      const lista = document.getElementById("listaAutocompleteFunc");
+      const itens = lista.querySelectorAll(".autocomplete-item");
+      if (!itens.length || lista.style.display === "none") return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        indiceAutocompleteFunc = (indiceAutocompleteFunc + 1) % itens.length;
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        indiceAutocompleteFunc = (indiceAutocompleteFunc - 1 + itens.length) % itens.length;
+      } else if (e.key === "Enter" && indiceAutocompleteFunc >= 0) {
+        e.preventDefault();
+        itens[indiceAutocompleteFunc].click();
+        return;
+      } else if (e.key === "Escape") {
+        fecharAutocompleteFunc();
+        return;
+      }
+
+      itens.forEach((el, i) => el.classList.toggle("ativo", i === indiceAutocompleteFunc));
     }
+
+    function fecharAutocompleteFunc() {
+      const lista = document.getElementById("listaAutocompleteFunc");
+      if (lista) lista.style.display = "none";
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".autocomplete-wrapper")) fecharAutocompleteFunc();
+    });
+
+    async function carregarDadosIniciais() {
+      if (!API_URL) return;
+      try {
+        const resp = await fetch(`${API_URL}?action=dadosAutorizacao`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (Array.isArray(data.colaboradores)) colaboradoresCache = data.colaboradores;
+        if (Array.isArray(data.ocorrencias)) {
+          ocorrenciasCache = data.ocorrencias;
+          const sel = document.getElementById("selectOcorrencia");
+          data.ocorrencias.forEach((oc, i) => {
+            const opt = document.createElement("option");
+            opt.value = i;
+            opt.textContent = `${oc.data || ""} - ${oc.nome || ""} (${oc.tipo || "Ocorrência"})`;
+            sel.appendChild(opt);
+          });
+        }
+      } catch (_) {}
+    }
+
+    carregarDadosIniciais();
   </script>
 </body>
 </html>
