@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solicitação de Autorização - Qualifix (2 por A4 Retrato)</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=6qUoY0ww5mHTnw5gxwXq91AHxLlGPkCDK-qOj8uvU3QylbUXWnCcFLPgs24E0DhRNSLq7cteBzTZeVpiJOQ0IlDRuuigheGtt4TCGxugfUfgyoo0c5Qo8T4KQHtnstCnHIgKv5A0Wl0E0ZrKXqBRlgsDYBIkxOALD6lfbOc9HU50bp0FvBjg0KdX4UJ0EKTk-Bcl5f_eva7bNoMdu5Hue2mcSddKdlRTAOQAsqDzPqvlKho4mPWWfgjYCeybmgZwLAnqumdyYoNnDdnq9fXU89PlxjbN_GUoFOSTmRMhRrihVniTMVrw1eDQbsL0yBIqLAxYE4LO1DIktBkoW4h-0g" charset="UTF-8"></script><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=lt62ShtlWRiB7JE-6jKLZif_HYuz1uzqo9yBnPh2PSS93TJMSZfqsIxTe9Z59OWYvyxTypIzR7H-XNRYLSr3hBzMmc0BedQ03GTFESPWX-q5JbcRmsW80aYWCcj8Qbr2ILaZiYzPJHjZaQCsAEbouEKckdfN4a3D0ttNFcTi7KbfUAGVKzpJlRXAtiaQcN_1072DQMueG4bBpi24a8nTgD1CUSUIv4UQQAaBkuWUS5lzYa2gTlK37fm06BCfOhg_GEhwClMrjffwxj52KuDp07r9lXxyvZ8CGU11RRq25J5hYEvfZ7SC1oCd5Km3udX0lKx5_bIU4fHSLB98fxlEQw" charset="UTF-8"></script><style>
     body {
       background-color: #0b132b;
       color: #ffffff;
@@ -80,7 +80,7 @@
       width: 210mm;
       height: 297mm;
       margin: 0 auto;
-      padding: 5.5mm 7mm;
+      padding: 4.5mm 7mm;
       border-radius: 6px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.5);
       box-sizing: border-box;
@@ -194,7 +194,7 @@
       print-color-adjust: exact;
     }
     .assinatura-cel {
-      padding: 22px 8px 3px 8px !important;
+      padding: 18px 8px 2px 8px !important;
       text-align: center;
       vertical-align: bottom;
     }
@@ -208,7 +208,7 @@
     .linha-corte {
       border-top: 1.5px dashed #444;
       width: 100%;
-      margin: 2.2mm 0;
+      margin: 5.5mm 0;
       position: relative;
       height: 0;
       flex-shrink: 0;
@@ -249,7 +249,7 @@
         break-inside: avoid;
       }
       .linha-corte {
-        margin: 1.6mm 0;
+        margin: 5mm 0;
       }
       .tabela-form {
         font-size: 10.6px;
@@ -261,13 +261,15 @@
         height: 36px;
       }
       .assinatura-cel {
-        padding: 23px 8px 3px 8px !important;
+        padding: 18px 8px 2px 8px !important;
       }
       .campo-editavel {
         border-bottom: none !important;
       }
-      .campo-editavel::placeholder {
-        color: #333 !important;
+      .campo-editavel::placeholder,
+      .textarea-motivo::placeholder {
+        color: transparent !important;
+        opacity: 0 !important;
       }
     }
   </style>
@@ -695,9 +697,17 @@
         total: document.getElementById('formTotalHoras').value,
         motivo: document.getElementById('formMotivo').value,
         outros: document.getElementById('txtOutros').value,
+        placeholders: Array.from(document.querySelectorAll('input[placeholder], textarea[placeholder]')).map(el => ({
+          el,
+          ph: el.getAttribute('placeholder')
+        })),
         tipos: mapaCheckboxesTipo.map(m => document.getElementById(m.id).checked),
         comps: ['chkCredito', 'chkDebito', 'chkAbonado'].map(id => document.getElementById(id).checked)
       };
+
+      document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+        el.setAttribute('placeholder', '');
+      });
 
       document.getElementById('formNome').value = '';
       document.getElementById('formSetor').value = '';
@@ -717,6 +727,9 @@
 
       setTimeout(() => {
         if (!snapshotBranco) return;
+        snapshotBranco.placeholders.forEach(item => {
+          item.el.setAttribute('placeholder', item.ph);
+        });
         document.getElementById('formNome').value = snapshotBranco.nome;
         document.getElementById('formSetor').value = snapshotBranco.setor;
         document.getElementById('formData').value = snapshotBranco.data;
